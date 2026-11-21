@@ -1,2 +1,79 @@
 @charset "UTF-8";
 
+/* 
+https://colorpickerlab.com/theme-generator?t=d-17191F-A4A5A6-526D91-9B886F-AA5A53
+
+background: 17191F
+text: A4A5A6
+primary: 526D91
+secondary: 9B886F
+accent: AA5A53
+
+card: 25272c
+card border:2b2d32
+*/
+
+@font-face {
+    font-family: "MCode";
+    src: url(../fonts/MPLUS1Code.ttf);
+}
+
+html {
+    font-family: "MCode";
+    font-size: 14px;
+}
+
+body {
+    background-color: #17191F;
+    color: #A4A5A6;
+}
+
+/* メモエリア */
+
+.memo_container {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    user-select: none;
+}
+
+.memo_page {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 100dvh;
+    padding: 12px;
+    min-width: 100dvw;
+    scroll-snap-align: start;
+}
+
+.item_container {
+    background-color: #17191F;
+    border: 2px solid #2b2d32;
+    border-radius: 8px;
+    padding: 8px;
+    transition: background-color 0.4s;
+}
+
+.item_container.copied {
+    border-color: #526D91;
+}
+
+.item_container:active {
+    background-color: #262e3b;
+    transition: none;
+}
+
+.item_desc {
+    margin-bottom: 2px;
+}
+
+.item_tag {
+    background-color: #526D91;
+    border-radius: 4px;
+    color: #17191F;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 0px 4px;
+    width: fit-content;
+}
