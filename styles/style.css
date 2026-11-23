@@ -104,6 +104,7 @@ body {
     transition: top 0.15s, opacity 0.15s;
     user-select: none;
     width: 100%;
+    z-index: 50;
 }
 
 .memo_edit_container.active {
@@ -141,6 +142,7 @@ body {
     border: 2px solid #25272c;
     border-radius: 4px;
     color: inherit;
+    field-sizing: content;
     font-size: 1rem;
     margin-bottom: 24px;
     padding: 8px;

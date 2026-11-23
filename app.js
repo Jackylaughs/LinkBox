@@ -1,4 +1,5 @@
-// タグの作成、タグ別、リンクコピーボタン、消去ボタン、追加ボタン、アーカイブ機能
+// タグの作成、タグ別ページ、リンクコピーボタン、アーカイブ機能　
+// もしリンクがなかったらフォーカスした時ペースト
 
 // メモを押したらリンクをコピーする
 
@@ -14,35 +15,56 @@ memoItems.forEach(memoItem => {
     });
 });
 
+
+
 // メモを長押ししたら編集画面を出す
 
 const memoEditor = document.querySelector(".memo_edit_container");
 
-let currentMemoItem; // 編集中のメモを記憶する変数
-
-memoItems.forEach(memoItem => {
-    memoItem.addEventListener("mousedown", mousedown);
-    memoItem.addEventListener("touchstart", mousedown);
-
-    memoItem.addEventListener("mouseup", mouseup);
-    memoItem.addEventListener("touchend", mouseup);
-});
+let currentMemoData; // 編集中のメモのdata属性を記憶する変数
+let currentMemoItem; // 編集中のメモの要素を入れる変数
 
 let longpressTimer; // タイマーを入れる関数
 
-function mousedown(mousedownItem) {
+function startTimer(mousedownItem) { // 長押しをはかる関数
     longpressTimer = setTimeout(longplessed, 600); // 0.6秒長押ししたら関数を実行する
-    currentMemoItem = mousedownItem.currentTarget.dataset.link; // 選択したメモのデータを変数に格納
+    currentMemoData = mousedownItem.currentTarget.dataset.link; // 選択したメモのデータを変数に格納
+    currentMemoItem = mousedownItem.currentTarget; // 選択したメモの要素を格納
 }
 
-function mouseup() {
-    clearTimeout(longpressTimer); // 長押しを離したら関数実行をキャンセルする
+function clearTimer(touchEvent) { // 画面を出す関数をキャンセルする関数
+    clearTimeout(longpressTimer);
 }
 
-function longplessed() {
-    memoEditor.classList.add("active"); // 画面を出すためのclassをつける関数
-    console.log(currentMemoItem + "を編集中");
+function longplessed() { // 画面を出すためのclassをつける関数
+    memoEditor.classList.add("active");
+    console.log(currentMemoData + "を編集中");
 }
+
+function contextmenuCancel(event) { // 長押しでメニューが出るのをキャンセルする関数
+    event.preventDefault();
+}
+
+function errorFinder(touchEvent) { // 不具合検知用
+    document.body.prepend(touchEvent.type);
+}
+
+memoItems.forEach(memoItem => {
+    // memoItem.addEventListener("mousedown", startTimer);
+    memoItem.addEventListener("touchstart", startTimer); // 押し始めたらタイマーをセットする
+
+    // memoItem.addEventListener("mouseup", clearTimer);
+    memoItem.addEventListener("touchend", clearTimer); // 長押しを解除したらキャンセルする
+
+    // memoItem.addEventListener("mousemove", clearTimer);
+    memoItem.addEventListener("touchmove", clearTimer); // マウスを動かしてもキャンセルする
+
+    memoItem.addEventListener("contextmenu", contextmenuCancel); // 長押しでメニューが出るのをキャンセルする
+});
+
+// マウスイベントとタッチイベントを両方使うとタッチ操作で上手く動作しない。PCでも使う場合それ用の処理を書く
+
+
 
 // ボタンを押したら編集画面を閉じる
 
@@ -61,5 +83,3 @@ editorCloseButton.forEach(closeButton => {
         }
     });
 });
-
-// 長押し完了したかどうかの変数を作る？
