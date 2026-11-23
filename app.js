@@ -1,5 +1,4 @@
-// タグの作成、タグ別ページ、リンクコピーボタン、アーカイブ機能　
-// もしリンクがなかったらフォーカスした時ペースト
+// タグの作成、タグ別ページ、リンクコピーボタン、アーカイブ機能
 
 // メモを押したらリンクをコピーする
 
@@ -32,7 +31,7 @@ function startTimer(mousedownItem) { // 長押しをはかる関数
     currentMemoItem = mousedownItem.currentTarget; // 選択したメモの要素を格納
 }
 
-function clearTimer(touchEvent) { // 画面を出す関数をキャンセルする関数
+function clearTimer() { // 画面を出す関数をキャンセルする関数
     clearTimeout(longpressTimer);
 }
 
@@ -68,12 +67,12 @@ memoItems.forEach(memoItem => {
 
 // ボタンを押したら編集画面を閉じる
 
-const editorCloseButton = document.querySelectorAll(".edit_button");
-const editorCanselButton = document.querySelector("#edit_cancel_button");
-const editorSaveButton = document.querySelector("#edit_save_button");
+const editorCloseButton = document.querySelectorAll(".edit_button"); // 閉じるボタンどっちも
+const editorCanselButton = document.querySelector("#edit_cancel_button"); // キャンセルボタン
+const editorSaveButton = document.querySelector("#edit_save_button"); // 保存ボタン
 
 editorCloseButton.forEach(closeButton => {
-    closeButton.addEventListener("click", (clickedButton) => {
+    closeButton.addEventListener("click", (clickedButton) => { // 閉じるボタン押したら閉じる
         memoEditor.classList.remove("active");
 
         if (clickedButton.currentTarget === editorSaveButton) { // もし押したボタンが保存だったら保存する時の制御をここにいれる
@@ -82,4 +81,15 @@ editorCloseButton.forEach(closeButton => {
             console.log("保存せずに閉じました");
         }
     });
+});
+
+// inputにクリップボードのテキストを自動貼り付け
+
+const urlInput = document.querySelector("#edit_input_url"); // urlのtextarea
+
+urlInput.addEventListener("click", async () => {
+    if (!urlInput.value) { // もしtextareaが空なら
+        urlInput.value = await navigator.clipboard.readText(); // クリップボードから貼り付け
+        console.log("URL [" + urlInput.value + "] を貼り付けました");
+    }
 });
