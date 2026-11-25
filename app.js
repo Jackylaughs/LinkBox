@@ -1,16 +1,35 @@
-// タグの作成、タグ別ページ、リンクコピーボタン、アーカイブ機能
+// タグの作成、タグ別ページ、アーカイブ機能
+
+// 要素取得一覧
+
+const memoItems = document.querySelectorAll(".item_container"); // メモ1件を取得
+const defaultPage = document.querySelector("#memo_page_default"); // メモ一覧の画面
+
+const memoEditor = document.querySelector(".memo_edit_container"); // メモ編集画面全体
+const editAreaTitle = document.querySelector(".edit_area_title"); // 編集画面のタイトル
+
+const editorCloseButton = document.querySelectorAll(".edit_button"); // キャンセルボタンと保存ボタンどっちも
+const editorCanselButton = document.querySelector("#edit_cancel_button"); // キャンセルボタン
+const editorSaveButton = document.querySelector("#edit_save_button"); // 保存ボタン
+const urlInput = document.querySelector("#edit_input_url"); // 編集画面のurlを入れるtextarea
+const descInput = document.querySelector("#edit_input_desc"); // 編集画面の説明を入れるtextarea
+const deleteButton = document.querySelector("#edit_delete_button"); // 削除ボタン
+
+const addButton = document.querySelector(".memo_add_button"); // 追加ボタン
+
+
 
 // メモを押したらリンクをコピーする
 
-const memoItems = document.querySelectorAll(".item_container"); // メモコンテナを取得
-
 memoItems.forEach(memoItem => {
-    memoItem.addEventListener("click", () => {
+    memoItem.addEventListener("click", async () => {
         memoItems.forEach(memoItem => {
             memoItem.classList.remove("copied"); // 一旦全てのメモから青枠を外す
         });
 
         memoItem.classList.add("copied"); // コピーしたメモだけ青枠を付ける
+
+        await navigator.clipboard.writeText(memoItem.dataset.link);
     });
 });
 
@@ -18,15 +37,14 @@ memoItems.forEach(memoItem => {
 
 // メモを長押ししたら編集画面を出す
 
-const memoEditor = document.querySelector(".memo_edit_container");
-
 let currentMemoData; // 編集中のメモのdata属性を記憶する変数
 let currentMemoItem; // 編集中のメモの要素を入れる変数
+let editorMode; // 編集か新規かを入れる変数
 
 let longpressTimer; // タイマーを入れる関数
 
 function startTimer(mousedownItem) { // 長押しをはかる関数
-    longpressTimer = setTimeout(longplessed, 600); // 0.6秒長押ししたら関数を実行する
+    longpressTimer = setTimeout(openEditor, 600); // 0.6秒長押ししたら関数を実行する
     currentMemoData = mousedownItem.currentTarget.dataset.link; // 選択したメモのデータを変数に格納
     currentMemoItem = mousedownItem.currentTarget; // 選択したメモの要素を格納
 }
@@ -35,9 +53,13 @@ function clearTimer() { // 画面を出す関数をキャンセルする関数
     clearTimeout(longpressTimer);
 }
 
-function longplessed() { // 画面を出すためのclassをつける関数
+function openEditor() { // 画面を出すためのclassをつける関数　ここにどのメモを開いているかのコードを後で入れる
     memoEditor.classList.add("active");
     console.log(currentMemoData + "を編集中");
+
+    editAreaTitle.textContent = "メモを編集する"; // 画面のタイトルを変える
+    editorSaveButton.textContent = "保存" // 保存ボタン
+    editorMode = "編集"; // 編集画面
 }
 
 function contextmenuCancel(event) { // 長押しでメニューが出るのをキャンセルする関数
@@ -67,10 +89,6 @@ memoItems.forEach(memoItem => {
 
 // ボタンを押したら編集画面を閉じる
 
-const editorCloseButton = document.querySelectorAll(".edit_button"); // 閉じるボタンどっちも
-const editorCanselButton = document.querySelector("#edit_cancel_button"); // キャンセルボタン
-const editorSaveButton = document.querySelector("#edit_save_button"); // 保存ボタン
-
 editorCloseButton.forEach(closeButton => {
     closeButton.addEventListener("click", (clickedButton) => { // 閉じるボタン押したら閉じる
         memoEditor.classList.remove("active");
@@ -83,13 +101,54 @@ editorCloseButton.forEach(closeButton => {
     });
 });
 
-// inputにクリップボードのテキストを自動貼り付け
 
-const urlInput = document.querySelector("#edit_input_url"); // urlのtextarea
+
+// inputにクリップボードのテキストを自動貼り付け
 
 urlInput.addEventListener("click", async () => {
     if (!urlInput.value) { // もしtextareaが空なら
         urlInput.value = await navigator.clipboard.readText(); // クリップボードから貼り付け
         console.log("URL [" + urlInput.value + "] を貼り付けました");
+    }
+});
+
+
+
+// 追加するボタンを押したら編集画面を出す
+
+addButton.addEventListener("click", () => {
+    memoEditor.classList.add("active");
+    deleteButton.classList.add("hidden"); // 削除ボタンを隠す
+
+    editAreaTitle.textContent = "メモを追加する"; // 画面のタイトルを変える
+    editorSaveButton.textContent = "追加"
+    editorMode = "追加";
+});
+
+
+
+// 保存ボタンを押した時の処理
+
+editorSaveButton.addEventListener("click", () => {
+    const urlText = urlInput.value // inputの中身を変数に保存
+    const descText = descInput.value
+
+    urlInput.value = ""; // inputの中身をクリア
+    descInput.value = "";
+
+    if (editorMode === "追加") {
+        const createSection = document.createElement("section"); // メモ1件のsectionを作る
+        createSection.classList.add("item_container");
+        createSection.dataset.link = urlText; // dataにurlを入れる
+
+        const createDiv = document.createElement("div"); // メモの説明を作る
+        createDiv.classList.add("item_desc");
+        createDiv.textContent = descText; // 入力した内容をdivに入れる
+
+        // const createDiv2 = document.createElement("div"); // タグを作る
+
+        createSection.appendChild(createDiv); // sectionの中に説明を入れる
+        // createSection.appendChild(createDiv2);
+        defaultPage.appendChild(createSection); // 一覧ページにメモを挿入する
     }
 });

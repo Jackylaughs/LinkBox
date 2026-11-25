@@ -11,10 +11,6 @@
 </head>
 
 <body>
-    <nav class="nav_container">
-        <button class="item_add_button">+</button>
-    </nav>
-
     <div class="memo_container">
         <div class="memo_page" id="memo_page_default">
             <h2 class="page_title">メモ一覧</h2>
@@ -37,17 +33,24 @@
     <div class="memo_edit_container">
         <div class="edit_button_container">
             <button class="edit_button" id="edit_cancel_button">戻る</button>
+            <p class="edit_area_title">メモを編集する</p>
             <button class="edit_button" id="edit_save_button">保存</button>
         </div>
         <h2 class="edit_heading">URL</h2>
-        <textarea class="edit_input" id="edit_input_url" placeholder="https://hogehoge.co.jp"></textarea>
+        <textarea class="edit_input" id="edit_input_url" placeholder="https://hogehoge.co.jp" spellcheck="false"></textarea>
 
         <h2 class="edit_heading">概要</h2>
-        <textarea class="edit_input" id="edit_input_desc" placeholder="リンク先の説明"></textarea>
+        <textarea class="edit_input" id="edit_input_desc" placeholder="リンク先の説明" spellcheck="false"></textarea>
 
         <h2 class="edit_heading">タグ</h2>
         <div class="edit_tag_selector"></div>
+
+        <button id="edit_delete_button">削除</button>
     </div>
+
+
+    <button class="memo_add_button">追加</button>
+    
     <script src="app.js"></script>
 </body>
 </html>

@@ -15,7 +15,8 @@ card border:2b2d32
 
 @font-face {
     font-family: "MCode";
-    src: url(../fonts/MPLUS1Code.ttf);
+    src: url("../fonts/MPLUS1Code.ttf");
+    font-weight: 100 900;
 }
 
 html {
@@ -26,12 +27,6 @@ html {
 body {
     background-color: #17191F;
     color: #A4A5A6;
-}
-
-/* ナビゲーション */
-
-.nav_container {
-    display: none;
 }
 
 /* メモエリア */
@@ -93,15 +88,15 @@ body {
 
 .memo_edit_container {
     background-color: #17191F;
-    border-top: 2px solid #2b2d32;
-    height: 60%;
+    /* border-top: 2px solid #2b2d32; */
+    height: 100%;
     left: 0;
     opacity: 0;
     padding: 12px;
     pointer-events: none;
     position: fixed;
-    top: 30%;
-    transition: top 0.15s, opacity 0.15s;
+    top: 5%;
+    transition: top 0.2s, opacity 0.2s;
     user-select: none;
     width: 100%;
     z-index: 50;
@@ -110,10 +105,11 @@ body {
 .memo_edit_container.active {
     opacity: 1;
     pointer-events: all;
-    top: 20%;
+    top: 0%;
 }
 
 .edit_button_container {
+    align-items: center;
     display: flex;
     justify-content: space-between;
     margin-bottom: 24px;
@@ -121,14 +117,31 @@ body {
 }
 
 .edit_button {
-    background-color: #25272c;
+    /* background-color: #25272c; */
+    border: 1px solid #2b2d32;
     border-radius: 4px;
-    padding: 6px 12px;
+    padding: 8px 16px;
 }
 
 #edit_save_button {
-    background-color: #526D91;
+    background-color: #2b2d32;
     color: #17191F;
+}
+
+#edit_save_button.changed {
+    background-color: #526D91;
+}
+
+#edit_delete_button {
+    background-color: #cc5e5e;
+    border-radius: 4px;
+    color: #17191F;
+    padding: 8px 12px;
+    width: 100%;
+}
+
+.edit_area_title {
+    font-weight: 500;
 }
 
 .edit_heading {
@@ -143,6 +156,7 @@ body {
     border-radius: 4px;
     color: inherit;
     field-sizing: content;
+    font-family: inherit;
     font-size: 1rem;
     margin-bottom: 24px;
     padding: 8px;
@@ -154,4 +168,40 @@ body {
 .edit_input:focus {
     border-color: #526D91;
     outline: none;
+}
+
+.edit_tag_selector {
+    margin-bottom: 64px;
+}
+
+/* メモ追加エリア */
+
+.memo_add_button {
+    background-color: #17191F;
+    border: 2px solid #2b2d32;
+    border-radius: 16px 16px 0 0;
+    bottom: 0;
+    color: #A4A5A6;
+    font-size: 1.25rem;
+    font-weight: 600;
+    height: 64px;
+    left: 0;
+    position: fixed;
+    width: 100dvw;
+    z-index: 40;
+}
+
+.add_cross {
+    background-color: #17191F;
+    border-radius: 20px;
+    display: block;
+    height: 28px;
+    position: absolute;
+    width: 4px;
+}
+
+/* 隠す */
+
+.hidden { 
+    display: none;
 }
