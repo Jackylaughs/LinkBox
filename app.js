@@ -15,6 +15,25 @@ const deleteButton = document.querySelector("#edit_delete_button"); // 削除ボ
 
 const addButton = document.querySelector(".memo_add_button"); // 追加ボタン
 
+const toastArea = document.querySelector(".toast_container"); // 通知エリア
+
+
+
+// 通知エリアに文字を入れて表示する
+
+let toastText; // 通知のテキストを入れる変数
+
+function toaster() { // 通知を表示する関数
+    toastArea.textContent = toastText; // テキストを変数にする
+
+    toastArea.classList.remove("active"); // 先に一度消す
+    void toastArea.offsetWidth;
+    toastArea.classList.add("active"); // 画面に表示する
+
+    toastArea.addEventListener("animationend", () => {
+        toastArea.classList.remove("active"); // アニメーションが終わったら消す
+    });
+}
 
 
 // メモを押したらリンクをコピーする
@@ -33,6 +52,9 @@ async function copyLink(event) {
         currentItem.classList.add("copied"); // コピーしたメモだけ青枠を付ける
 
         await navigator.clipboard.writeText(currentItem.dataset.link); // クリップボードに貼り付ける
+
+        toastText = "コピーしました。";
+        toaster();
 };
 
 
@@ -91,16 +113,13 @@ memoItems.forEach(memoItem => {
 
 // ボタンを押したら編集画面を閉じる
 
-editorCloseButton.forEach(closeButton => {
-    closeButton.addEventListener("click", (clickedButton) => { // 閉じるボタン押したら閉じる
-        memoEditor.classList.remove("active");
+editorCanselButton.addEventListener("click", () => { // 戻るボタン押したら閉じる
+    memoEditor.classList.remove("active");
 
-        if (clickedButton.currentTarget === editorSaveButton) { // もし押したボタンが保存だったら保存する時の制御をここにいれる
-            console.log("保存して閉じました");
-        } else {
-            console.log("保存せずに閉じました");
-        }
-    });
+    urlInput.value = ""; // inputの中身をクリア
+    descInput.value = "";
+
+    console.log("保存せずに閉じました");
 });
 
 
@@ -132,6 +151,14 @@ addButton.addEventListener("click", () => {
 // 保存ボタンを押した時の処理
 
 editorSaveButton.addEventListener("click", () => {
+    if (urlInput.value === "") {
+        console.log("URLが入力されていません");
+
+        toastText = "URLが入力されていません。";
+        toaster();
+        return;
+    }
+
     const urlText = urlInput.value // inputの中身を変数に保存
     const descText = descInput.value
 
@@ -156,14 +183,34 @@ editorSaveButton.addEventListener("click", () => {
         createSection.addEventListener("click", copyLink); // 各種イベントリスナーをつける
         createSection.addEventListener("touchstart", startTimer);
         createSection.addEventListener("touchend", clearTimer);
-        createSection.memoItem.addEventListener("touchmove", clearTimer);
+        createSection.addEventListener("touchmove", clearTimer);
         createSection.addEventListener("contextmenu", contextmenuCancel);
-    } else if (editorMode === "編集") {
 
+        toastText = "メモを追加しました。";
+        toaster();
+        console.log("メモを追加しました");
+    } else if (editorMode === "編集") {
+        toastText = "メモを変更しました。";
+        toaster();
+        console.log("保存して閉じました");
+    }
+
+    memoEditor.classList.remove("active");
+});
+
+
+
+// URLがあったらボタンの色を変える
+
+urlInput.addEventListener("input", () => {
+    if (!urlInput.value === "") {
+        editorSaveButton.classList.add("changed");
+    } else {
+        editorSaveButton.classList.remove("changed");
     }
 });
 
 
 
 // タグの作成、タグ別ページ、アーカイブ機能
-// data-linkとdata-tag、url、説明をオブジェクトにして配列に入れる　それをlocalStorageに保存する？
+// data-linkとdata-tag、url、説明をオブジェクトにして配列に入れたあと　それをlocalStorageに保存する？

@@ -126,10 +126,12 @@ body {
 #edit_save_button {
     background-color: #2b2d32;
     color: #17191F;
+    user-select: none;
 }
 
 #edit_save_button.changed {
     background-color: #526D91;
+    color: #A4A5A6;
 }
 
 #edit_delete_button {
@@ -178,7 +180,7 @@ body {
 
 .memo_add_button {
     background-color: #17191F;
-    border: 2px dotted #2b2d32;
+    border: 2px dashed #2b2d32;
     border-bottom: none;
     border-radius: 16px 16px 0 0;
     bottom: 0;
@@ -200,6 +202,48 @@ body {
     position: absolute;
     width: 4px;
 }
+
+/* 通知エリア */
+
+.toast_container {
+    background-color: #526D91;
+    border-radius: 8px;
+    bottom: 72px;
+    color: #17191F;
+    font-weight: 500;
+    left: 50%;
+    opacity: 0;
+    padding: 12px 20px;
+    position: fixed;
+    pointer-events: none;
+    transform: translateX(-50%);
+    z-index: 80;
+}
+
+.toast_container.active {
+    animation: toast 3s ;
+}
+
+@keyframes toast {
+    0% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-10%);
+    }
+    10% {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0%);
+    }
+    90% {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0%);
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(10%);
+    }
+}
+
+
 
 /* 隠す */
 
