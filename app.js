@@ -1,5 +1,3 @@
-// タグの作成、タグ別ページ、アーカイブ機能
-
 // 要素取得一覧
 
 const memoItems = document.querySelectorAll(".item_container"); // メモ1件を取得
@@ -22,16 +20,20 @@ const addButton = document.querySelector(".memo_add_button"); // 追加ボタン
 // メモを押したらリンクをコピーする
 
 memoItems.forEach(memoItem => {
-    memoItem.addEventListener("click", async () => {
+    memoItem.addEventListener("click", copyLink);
+});
+
+async function copyLink(event) {
+        const currentItem = event.currentTarget;
+
         memoItems.forEach(memoItem => {
             memoItem.classList.remove("copied"); // 一旦全てのメモから青枠を外す
         });
 
-        memoItem.classList.add("copied"); // コピーしたメモだけ青枠を付ける
+        currentItem.classList.add("copied"); // コピーしたメモだけ青枠を付ける
 
-        await navigator.clipboard.writeText(memoItem.dataset.link);
-    });
-});
+        await navigator.clipboard.writeText(currentItem.dataset.link); // クリップボードに貼り付ける
+};
 
 
 
@@ -150,5 +152,18 @@ editorSaveButton.addEventListener("click", () => {
         createSection.appendChild(createDiv); // sectionの中に説明を入れる
         // createSection.appendChild(createDiv2);
         defaultPage.appendChild(createSection); // 一覧ページにメモを挿入する
+
+        createSection.addEventListener("click", copyLink); // 各種イベントリスナーをつける
+        createSection.addEventListener("touchstart", startTimer);
+        createSection.addEventListener("touchend", clearTimer);
+        createSection.memoItem.addEventListener("touchmove", clearTimer);
+        createSection.addEventListener("contextmenu", contextmenuCancel);
+    } else if (editorMode === "編集") {
+
     }
 });
+
+
+
+// タグの作成、タグ別ページ、アーカイブ機能
+// data-linkとdata-tag、url、説明をオブジェクトにして配列に入れる　それをlocalStorageに保存する？
