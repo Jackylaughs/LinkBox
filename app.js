@@ -2,6 +2,7 @@
 
 const memoItems = document.querySelectorAll(".item_container"); // メモ1件を取得
 const defaultPage = document.querySelector("#memo_page_default"); // メモ一覧の画面
+const memoTitle = document.querySelector(".page_title"); // メモ画面のタイトル
 
 const memoEditor = document.querySelector(".memo_edit_container"); // メモ編集画面全体
 const editAreaTitle = document.querySelector(".edit_area_title"); // 編集画面のタイトル
@@ -118,7 +119,7 @@ editorCanselButton.addEventListener("click", () => { // 戻るボタン押した
 
     urlInput.value = ""; // inputの中身をクリア
     descInput.value = "";
-
+    editorSaveButton.classList.remove("changed"); // 保存ボタンの色を消す
     console.log("保存せずに閉じました");
 });
 
@@ -126,9 +127,15 @@ editorCanselButton.addEventListener("click", () => { // 戻るボタン押した
 
 // inputにクリップボードのテキストを自動貼り付け
 
+let isUrlFill = "false"; // URLのinputの入力がされているかどうか
+let isDescFill = "false"; // 概要の入力
+
 urlInput.addEventListener("click", async () => {
     if (!urlInput.value) { // もしtextareaが空なら
         urlInput.value = await navigator.clipboard.readText(); // クリップボードから貼り付け
+
+        isUrlFill = "true"; // inputに入力された
+        buttonColor(); // 保存ボタンの色を変える関数
         console.log("URL [" + urlInput.value + "] を貼り付けました");
     }
 });
@@ -148,13 +155,19 @@ addButton.addEventListener("click", () => {
 
 
 
-// 保存ボタンを押した時の処理
+// 追加ボタンを押したら要素を作る、保存ボタンを押したら保存する
 
 editorSaveButton.addEventListener("click", () => {
     if (urlInput.value === "") {
         console.log("URLが入力されていません");
 
         toastText = "URLが入力されていません。";
+        toaster();
+        return;
+    } else if (descInput.value === "") {
+        console.log("概要が入力されていません");
+
+        toastText = "概要が入力されていません。";
         toaster();
         return;
     }
@@ -178,7 +191,7 @@ editorSaveButton.addEventListener("click", () => {
 
         createSection.appendChild(createDiv); // sectionの中に説明を入れる
         // createSection.appendChild(createDiv2);
-        defaultPage.appendChild(createSection); // 一覧ページにメモを挿入する
+        memoTitle.after(createSection); // 一覧ページにメモを挿入する
 
         createSection.addEventListener("click", copyLink); // 各種イベントリスナーをつける
         createSection.addEventListener("touchstart", startTimer);
@@ -189,7 +202,7 @@ editorSaveButton.addEventListener("click", () => {
         toastText = "メモを追加しました。";
         toaster();
         console.log("メモを追加しました");
-    } else if (editorMode === "編集") {
+    } else if (editorMode === "編集") { // 編集モードはここ
         toastText = "メモを変更しました。";
         toaster();
         console.log("保存して閉じました");
@@ -200,15 +213,43 @@ editorSaveButton.addEventListener("click", () => {
 
 
 
-// URLがあったらボタンの色を変える
+// URLと概要が入力されていたらボタンの色を変える
 
-urlInput.addEventListener("input", () => {
-    if (!urlInput.value === "") {
+function buttonColor() {
+    if (urlInput.value === "") {
+        isUrlFill = "false";
+    } else {
+        isUrlFill = "true";
+    }
+
+    if (descInput.value === "") {
+        isDescFill = "false";
+        console.log(isUrlFill + isDescFill);
+    } else {
+        isDescFill = "true";
+        console.log(isUrlFill + isDescFill);
+    }
+
+    if (isUrlFill === "true" && isDescFill === "true") {
         editorSaveButton.classList.add("changed");
     } else {
         editorSaveButton.classList.remove("changed");
     }
+}
+
+urlInput.addEventListener("input", buttonColor);
+descInput.addEventListener("input", buttonColor);
+
+// タグを選択したら色をつける
+
+const tagButtons = document.querySelectorAll(".tag_select_button");
+
+tagButtons.forEach(tagButton => {
+    tagButton.addEventListener("click", () => {
+        tagButton.classList.toggle("selected");
+    });
 });
+
 
 
 

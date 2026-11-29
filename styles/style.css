@@ -29,6 +29,8 @@ body {
     color: #A4A5A6;
 }
 
+
+
 /* メモエリア */
 
 .memo_container {
@@ -84,6 +86,8 @@ body {
     width: fit-content;
 }
 
+
+
 /* メモ編集エリア */
 
 .memo_edit_container {
@@ -131,7 +135,7 @@ body {
 
 #edit_save_button.changed {
     background-color: #526D91;
-    color: #A4A5A6;
+    /* color: #A4A5A6; */
 }
 
 #edit_delete_button {
@@ -173,8 +177,28 @@ body {
 }
 
 .edit_tag_selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
     margin-bottom: 64px;
 }
+
+.tag_select_button {
+    background-color: #17191F;
+    border: 1px solid #526D91;
+    border-radius: 4px;
+    color: #A4A5A6;
+    font-weight: 500;
+    padding: 4px 8px;
+    width: max-content;
+}
+
+.tag_select_button.selected {
+    background-color: #526D91;
+    color: #17191F;
+}
+
+
 
 /* メモ追加エリア */
 
@@ -202,6 +226,8 @@ body {
     position: absolute;
     width: 4px;
 }
+
+
 
 /* 通知エリア */
 
