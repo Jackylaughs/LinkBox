@@ -76,6 +76,11 @@ body {
     margin-bottom: 2px;
 }
 
+.item_tag_wrap {
+    display: flex;
+    gap: 4px;
+}
+
 .item_tag {
     background-color: #526D91;
     border-radius: 4px;

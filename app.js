@@ -274,6 +274,46 @@ tagButtons.forEach(tagButton => {
 
 
 
+// ページを開いた時localStorageから読み込んでHTMLの要素を作る
+
+const saveData = localStorage.getItem("items"); // localStorageからデータ（文字列）を読み込む
+let loadedData; // データを配列に戻したもの
+
+if (saveData) {
+    loadedData = JSON.parse(saveData); // 文字列を配列に戻す
+} else {
+    loadedData = []; // 配列がなければ作る
+}
+
+loadedData.forEach(item => {
+    const createSection = document.createElement("section"); // メモ1件のsectionを作る
+    createSection.classList.add("item_container");
+    createSection.dataset.link = item.url; // dataにurlを入れる
+
+    const createDiv = document.createElement("div"); // メモの説明を作る
+    createDiv.classList.add("item_desc");
+    createDiv.textContent = item.desc; // 入力した内容をdivに入れる
+
+    const createDiv2 = document.createElement("div"); // タグのコンテナを作る
+    createDiv2.classList.add("item_tag_wrap");
+
+    item.tags.forEach(tag => {
+        const tagDiv = document.createElement("div"); // タグを作る
+        tagDiv.classList.add("item_tag");
+        tagDiv.textContent = tag; // タグの文字を入れる
+        createDiv2.appendChild(tagDiv); //タグコンテナにタグを入れる
+    });
+
+    createSection.appendChild(createDiv); // sectionの中に説明を入れる
+    createSection.appendChild(createDiv2);
+    memoTitle.after(createSection); // 一覧ページにメモを挿入する
+});
+
+
+
+
+
+
 // 新しいメモを追加した時localStorageに追加する
 
 editorSaveButton.addEventListener("click", () => {
@@ -291,11 +331,11 @@ editorSaveButton.addEventListener("click", () => {
             tags: tagText
         }
 
-        const saveData = localStorage.getItem("items"); // localStorageからデータ（文字列）を読み込む
-        let loadedMemos; // 文字列を配列に戻したものを入れる変数
+        const localData = localStorage.getItem("items"); // localStorageからデータ（文字列）を読み込む
+        let loadedMemos; // データを配列に戻したものを入れる変数
 
-        if (saveData) {
-            loadedMemos = JSON.parse(saveData); // データがあれば文字列を配列に戻して変数に入れる
+        if (localData) {
+            loadedMemos = JSON.parse(localData); // データがあれば文字列を配列に戻して変数に入れる
         } else {
             loadedMemos = []; // データがなければ空の配列を作る
         }
