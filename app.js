@@ -1,6 +1,6 @@
 // 要素取得一覧
 
-const memoItems = document.querySelectorAll(".item_container"); // メモ1件を取得
+const memoItems = document.querySelectorAll(".item_container"); // メモを1件ずつ取得
 const defaultPage = document.querySelector("#memo_page_default"); // メモ一覧の画面
 const memoTitle = document.querySelector(".page_title"); // メモ画面のタイトル
 
@@ -12,6 +12,7 @@ const editorCanselButton = document.querySelector("#edit_cancel_button"); // キ
 const editorSaveButton = document.querySelector("#edit_save_button"); // 保存ボタン
 const urlInput = document.querySelector("#edit_input_url"); // 編集画面のurlを入れるtextarea
 const descInput = document.querySelector("#edit_input_desc"); // 編集画面の説明を入れるtextarea
+const tagButtons = document.querySelectorAll(".tag_select_button"); // タグ1個ずつ
 const deleteButton = document.querySelector("#edit_delete_button"); // 削除ボタン
 
 const addButton = document.querySelector(".memo_add_button"); // 追加ボタン
@@ -114,12 +115,20 @@ memoItems.forEach(memoItem => {
 
 // ボタンを押したら編集画面を閉じる
 
+let selectedTags; // 選択したタグを入れる変数
+
 editorCanselButton.addEventListener("click", () => { // 戻るボタン押したら閉じる
     memoEditor.classList.remove("active");
 
     urlInput.value = ""; // inputの中身をクリア
     descInput.value = "";
+
     editorSaveButton.classList.remove("changed"); // 保存ボタンの色を消す
+
+    tagButtons.forEach(tagButton => {
+        tagButton.classList.remove("selected"); // タグの選択を消す
+    });
+
     console.log("保存せずに閉じました");
 });
 
@@ -157,6 +166,9 @@ addButton.addEventListener("click", () => {
 
 // 追加ボタンを押したら要素を作る、保存ボタンを押したら保存する
 
+let urlText; // inputの中身を入れる変数
+let descText;
+
 editorSaveButton.addEventListener("click", () => {
     if (urlInput.value === "") {
         console.log("URLが入力されていません");
@@ -172,8 +184,8 @@ editorSaveButton.addEventListener("click", () => {
         return;
     }
 
-    const urlText = urlInput.value // inputの中身を変数に保存
-    const descText = descInput.value
+    urlText = urlInput.value // inputの中身を変数に保存
+    descText = descInput.value
 
     urlInput.value = ""; // inputの中身をクリア
     descInput.value = "";
@@ -193,11 +205,17 @@ editorSaveButton.addEventListener("click", () => {
         // createSection.appendChild(createDiv2);
         memoTitle.after(createSection); // 一覧ページにメモを挿入する
 
-        createSection.addEventListener("click", copyLink); // 各種イベントリスナーをつける
+        createSection.addEventListener("click", copyLink); // メモ1件につけているイベントリスナーをつける
         createSection.addEventListener("touchstart", startTimer);
         createSection.addEventListener("touchend", clearTimer);
         createSection.addEventListener("touchmove", clearTimer);
         createSection.addEventListener("contextmenu", contextmenuCancel);
+
+        selectedTags = document.querySelectorAll(".tag_select_button.selected"); // 選択したタグをすべて取得
+
+        tagButtons.forEach(tagButton => {
+            tagButton.classList.remove("selected"); // タグのハイライトを消す
+        });
 
         toastText = "メモを追加しました。";
         toaster();
@@ -242,8 +260,6 @@ descInput.addEventListener("input", buttonColor);
 
 // タグを選択したら色をつける
 
-const tagButtons = document.querySelectorAll(".tag_select_button");
-
 tagButtons.forEach(tagButton => {
     tagButton.addEventListener("click", () => {
         tagButton.classList.toggle("selected");
@@ -255,3 +271,40 @@ tagButtons.forEach(tagButton => {
 
 // タグの作成、タグ別ページ、アーカイブ機能
 // data-linkとdata-tag、url、説明をオブジェクトにして配列に入れたあと　それをlocalStorageに保存する？
+
+
+
+// 新しいメモを追加した時localStorageに追加する
+
+editorSaveButton.addEventListener("click", () => {
+    if (editorMode === "追加") {
+        function getTags(button) {
+            return button.textContent; // タグのテキストを取り出す関数
+        }
+
+        const tagText = Array.from(selectedTags).map(getTags); // 選択したタグを配列に変換する
+        
+        const newMemoItem = { // id、url、説明、タグをオブジェクトにまとめる
+            id : Date.now(),
+            url: urlText,
+            desc: descText,
+            tags: tagText
+        }
+
+        const saveData = localStorage.getItem("items"); // localStorageからデータ（文字列）を読み込む
+        let loadedMemos; // 文字列を配列に戻したものを入れる変数
+
+        if (saveData) {
+            loadedMemos = JSON.parse(saveData); // データがあれば文字列を配列に戻して変数に入れる
+        } else {
+            loadedMemos = []; // データがなければ空の配列を作る
+        }
+
+        loadedMemos.push(newMemoItem); // 配列に新しいメモのオブジェクトを追加する
+
+        localStorage.setItem("items", JSON.stringify(loadedMemos));
+
+        console.log("次のアイテムを追加しました：", newMemoItem);
+        console.log("現在のメモ一覧：", loadedMemos);
+    }
+});

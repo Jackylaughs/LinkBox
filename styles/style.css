@@ -116,7 +116,7 @@ body {
     align-items: center;
     display: flex;
     justify-content: space-between;
-    margin-bottom: 24px;
+    margin-bottom: 48px;
     width: 100%;
 }
 
@@ -141,9 +141,11 @@ body {
 #edit_delete_button {
     background-color: #cc5e5e;
     border-radius: 4px;
+    bottom: 16px;
     color: #17191F;
     padding: 8px 12px;
-    width: 100%;
+    position: absolute;
+    width: calc(100% - 24px);
 }
 
 .edit_area_title {
