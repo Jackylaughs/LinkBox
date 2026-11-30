@@ -10,12 +10,18 @@ const editAreaTitle = document.querySelector(".edit_area_title"); // 編集画�
 const editorCloseButton = document.querySelectorAll(".edit_button"); // キャンセルボタンと保存ボタンどっちも
 const editorCanselButton = document.querySelector("#edit_cancel_button"); // キャンセルボタン
 const editorSaveButton = document.querySelector("#edit_save_button"); // 保存ボタン
+
 const urlInput = document.querySelector("#edit_input_url"); // 編集画面のurlを入れるtextarea
 const descInput = document.querySelector("#edit_input_desc"); // 編集画面の説明を入れるtextarea
 const tagButtons = document.querySelectorAll(".tag_select_button"); // タグ1個ずつ
+
+const tagContainer = document.querySelector(".tag_add_container"); // タグ追加エリア
+const tagAddbutton = document.querySelector(".tag_add_button"); // タグ追加ボタン
+const tagAddInput = document.querySelector("#tag_add_input"); // タグ名を入れるinput
+
 const deleteButton = document.querySelector("#edit_delete_button"); // 削除ボタン
 
-const addButton = document.querySelector(".memo_add_button"); // 追加ボタン
+const addButton = document.querySelector(".memo_add_button"); // メモ追加ボタン
 
 const toastArea = document.querySelector(".toast_container"); // 通知エリア
 
@@ -45,18 +51,19 @@ memoItems.forEach(memoItem => {
 });
 
 async function copyLink(event) {
-        const currentItem = event.currentTarget;
+    const allItem = document.querySelectorAll(".item_container");
+    const currentItem = event.currentTarget;
 
-        memoItems.forEach(memoItem => {
-            memoItem.classList.remove("copied"); // 一旦全てのメモから青枠を外す
-        });
+    allItem.forEach(memoItem => {
+        memoItem.classList.remove("copied"); // 一旦全てのメモから青枠を外す
+    });
 
-        currentItem.classList.add("copied"); // コピーしたメモだけ青枠を付ける
+    currentItem.classList.add("copied"); // コピーしたメモだけ青枠を付ける
 
-        await navigator.clipboard.writeText(currentItem.dataset.link); // クリップボードに貼り付ける
+    await navigator.clipboard.writeText(currentItem.dataset.link); // クリップボードに貼り付ける
 
-        toastText = "コピーしました。";
-        toaster();
+    toastText = "コピーしました。";
+    toaster();
 };
 
 
@@ -129,6 +136,10 @@ editorCanselButton.addEventListener("click", () => { // 戻るボタン押した
         tagButton.classList.remove("selected"); // タグの選択を消す
     });
 
+    tagContainer.classList.remove("active"); // タグ追加inputの大きさを戻す
+    tagAddInput.value = "";
+    tagAddbutton.classList.remove("filled"); // 追加ボタンの色を消す
+
     console.log("保存せずに閉じました");
 });
 
@@ -199,10 +210,20 @@ editorSaveButton.addEventListener("click", () => {
         createDiv.classList.add("item_desc");
         createDiv.textContent = descText; // 入力した内容をdivに入れる
 
-        // const createDiv2 = document.createElement("div"); // タグを作る
+        const createDiv2 = document.createElement("div"); // タグコンテナを作る
+        createDiv2.classList.add("item_tag_wrap");
+
+        selectedTags = document.querySelectorAll(".tag_select_button.selected"); // 選択したタグをすべて取得
+
+        selectedTags.forEach(tag => {
+            const createTag = document.createElement("div"); // タグを作る
+            createTag.classList.add("item_tag");
+            createTag.textContent = tag.textContent;
+            createDiv2.appendChild(createTag);
+        });
 
         createSection.appendChild(createDiv); // sectionの中に説明を入れる
-        // createSection.appendChild(createDiv2);
+        createSection.appendChild(createDiv2); // sectionの中にタグコンテナを入れる
         memoTitle.after(createSection); // 一覧ページにメモを挿入する
 
         createSection.addEventListener("click", copyLink); // メモ1件につけているイベントリスナーをつける
@@ -211,15 +232,15 @@ editorSaveButton.addEventListener("click", () => {
         createSection.addEventListener("touchmove", clearTimer);
         createSection.addEventListener("contextmenu", contextmenuCancel);
 
-        selectedTags = document.querySelectorAll(".tag_select_button.selected"); // 選択したタグをすべて取得
-
         tagButtons.forEach(tagButton => {
             tagButton.classList.remove("selected"); // タグのハイライトを消す
         });
 
+        tagContainer.classList.remove("active"); // タグ追加inputの大きさを戻す
+        tagAddbutton.classList.remove("filled"); // 追加ボタンの色を消す
+
         toastText = "メモを追加しました。";
         toaster();
-        console.log("メモを追加しました");
     } else if (editorMode === "編集") { // 編集モードはここ
         toastText = "メモを変更しました。";
         toaster();
@@ -242,10 +263,8 @@ function buttonColor() {
 
     if (descInput.value === "") {
         isDescFill = "false";
-        console.log(isUrlFill + isDescFill);
     } else {
         isDescFill = "true";
-        console.log(isUrlFill + isDescFill);
     }
 
     if (isUrlFill === "true" && isDescFill === "true") {
@@ -264,6 +283,22 @@ tagButtons.forEach(tagButton => {
     tagButton.addEventListener("click", () => {
         tagButton.classList.toggle("selected");
     });
+});
+
+
+
+// タグ追加ボタン
+
+tagAddbutton.addEventListener("click", () => { // 追加ボタンを押したらinputを開く
+    tagContainer.classList.add("active");
+});
+
+tagAddInput.addEventListener("input", () => {
+    if (tagAddInput.value) {
+        tagAddbutton.classList.add("filled"); // 文字が入ったら色をつける
+    } else {
+        tagAddbutton.classList.remove("filled"); // 文字が入ってなかったら色を消す
+    }
 });
 
 
@@ -289,6 +324,7 @@ loadedData.forEach(item => {
     const createSection = document.createElement("section"); // メモ1件のsectionを作る
     createSection.classList.add("item_container");
     createSection.dataset.link = item.url; // dataにurlを入れる
+    createSection.dataset.id = item.id; // dataにidを入れる
 
     const createDiv = document.createElement("div"); // メモの説明を作る
     createDiv.classList.add("item_desc");
@@ -307,10 +343,13 @@ loadedData.forEach(item => {
     createSection.appendChild(createDiv); // sectionの中に説明を入れる
     createSection.appendChild(createDiv2);
     memoTitle.after(createSection); // 一覧ページにメモを挿入する
+
+    createSection.addEventListener("click", copyLink); // メモ1件につけているイベントリスナーをつける
+    createSection.addEventListener("touchstart", startTimer);
+    createSection.addEventListener("touchend", clearTimer);
+    createSection.addEventListener("touchmove", clearTimer);
+    createSection.addEventListener("contextmenu", contextmenuCancel);
 });
-
-
-
 
 
 
@@ -345,6 +384,16 @@ editorSaveButton.addEventListener("click", () => {
         localStorage.setItem("items", JSON.stringify(loadedMemos));
 
         console.log("次のアイテムを追加しました：", newMemoItem);
-        console.log("現在のメモ一覧：", loadedMemos);
+    }
+});
+
+
+
+// タグを追加してlocalStorageに保存する
+
+tagAddbutton.addEventListener("click", () => {
+    if (tagAddInput.value) {
+        const tagText = tagAddInput.value; // inputのテキストを変数に保存
+        tagAddInput.value = ""; // inputのテキストを消去
     }
 });

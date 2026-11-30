@@ -14,9 +14,9 @@
     <div class="memo_container">
         <div class="memo_page" id="memo_page_default">
             <h2 class="page_title">メモ一覧</h2>
-            <section class="item_container" data-link="Twitterのパスワード" data-tag="tag1">
+            <section class="item_container" data-link="Twitterのパスワード" data-tag="tag1" data-id="1000">
                 <div class="item_desc">@Jackylaughs</div>
-                <div class="item_tag">Twitter</div>
+                <div class="item_tag_wrap"><div class="item_tag">Twitter</div></div>
             </section>
         </div>
 
@@ -24,7 +24,7 @@
             <h2 class="page_title">タグ1</h2>
             <section class="item_container" data-link="link1" data-tag="tag1">
                 <div class="item_desc">ほげほげ　ほげほげだよ</div>
-                <div class="item_tag">タグだよ</div>
+                <div class="item_tag_wrap"><div class="item_tag">タグだよ</div></div>
             </section>
         </div>
 
@@ -46,10 +46,11 @@
         <div class="edit_tag_selector">
             <button class="tag_select_button">Twitter</button>
             <button class="tag_select_button">Google</button>
-            <button class="tag_select_button">日本語</button>
             <button class="tag_select_button">日本語の長さが増えるとどうなる？</button>
-            <button class="tag_select_button">日本語</button>
-            <button class="tag_select_button">日本語</button>
+        </div>
+        <div class="tag_add_container">
+            <input type="text" id="tag_add_input" placeholder="タグを入力">
+            <button class="tag_add_button"><span class="add_cross"></span><span class="add_cross"></span></button>
         </div>
 
         <button id="edit_delete_button">削除</button>

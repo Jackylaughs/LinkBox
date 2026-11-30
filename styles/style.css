@@ -35,18 +35,23 @@ body {
 
 .memo_container {
     display: flex;
+    height: calc(100dvh - 64px);
     overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
     scroll-snap-type: x mandatory;
     user-select: none;
 }
 
 .memo_page {
+    /* background-color: #cc5e5e40; */
     display: flex;
     flex-direction: column;
     gap: 6px;
-    min-height: 100dvh;
-    padding: 12px;
     min-width: 100dvw;
+    overflow-y: auto;
+    padding: 12px;
+    scrollbar-width: none;
     scroll-snap-align: start;
 }
 
@@ -108,7 +113,7 @@ body {
     transition: top 0.2s, opacity 0.2s;
     user-select: none;
     width: 100%;
-    z-index: 50;
+    z-index: 30;
 }
 
 .memo_edit_container.active {
@@ -148,9 +153,10 @@ body {
     border-radius: 4px;
     bottom: 16px;
     color: #17191F;
+    left: 16px;
     padding: 8px 12px;
     position: absolute;
-    width: calc(100% - 24px);
+    width: calc(100% - 32px);
 }
 
 .edit_area_title {
@@ -187,7 +193,7 @@ body {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
-    margin-bottom: 64px;
+    margin-bottom: 4px;
 }
 
 .tag_select_button {
@@ -207,6 +213,96 @@ body {
 
 
 
+/* タグ追加エリア */
+
+.tag_add_container {
+    display: flex;
+    gap: 4px;
+}
+
+.tag_add_button {
+    background-color: #526D91;
+    /* border: 1px dashed #526D91; */
+    border-radius: 4px;
+    color: #A4A5A6;
+    font-weight: 500;
+    height: 31px;
+    padding: 4px 8px;
+    position: relative;
+    width: 31px;
+}
+
+.tag_add_container.active .tag_add_button {
+    background-color: #2b2d32;
+}
+
+.tag_add_container.active .tag_add_button.filled {
+    background-color: #526D91;
+}
+
+.add_cross {
+    background-color: #17191F;
+    border-radius: 20px;
+    display: block;
+    height: 15px;
+    left: 14px;
+    position: absolute;
+    top: 8px;
+    transition: all 0.2s;
+    width: 3px;
+}
+
+.tag_add_button.filled .add_cross {
+    height: 18px;
+    transform: rotate(40deg) translateX(2px) translateY(-3px);
+}
+
+.add_cross:last-child {
+    transform: rotate(90deg);
+}
+
+.tag_add_button.filled .add_cross:last-child {
+    height: 10px;
+    transform: rotate(140deg) translateX(7px) translateY(-1px);
+}
+
+@keyframes addInputOpen {
+    0% {
+        display: block;
+        width: 0px;
+    }
+    100% {
+        width: 240px;
+    }
+}
+
+#tag_add_input {
+    background-color: #25272c;
+    border: 2px solid #25272c;
+    border-radius: 4px;
+    color: inherit;
+    display: none;
+    font-family: inherit;
+    font-size: 1rem;
+    height: 31px;
+    width: 0px;
+}
+
+.tag_add_container.active #tag_add_input {
+    animation: 0.2s ease-out normal forwards addInputOpen;
+    display: block;
+    padding: 4px 8px;
+    /* width: 240px; */
+}
+
+#tag_add_input:focus {
+    border-color: #526D91;
+    outline: none;
+}
+
+
+
+
 /* メモ追加エリア */
 
 .memo_add_button {
@@ -222,16 +318,7 @@ body {
     left: 0;
     position: fixed;
     width: 100dvw;
-    z-index: 40;
-}
-
-.add_cross {
-    background-color: #17191F;
-    border-radius: 20px;
-    display: block;
-    height: 28px;
-    position: absolute;
-    width: 4px;
+    z-index: 20;
 }
 
 
@@ -250,7 +337,7 @@ body {
     position: fixed;
     pointer-events: none;
     transform: translateX(-50%);
-    z-index: 80;
+    z-index: 99;
 }
 
 .toast_container.active {
