@@ -133,6 +133,8 @@ editorCanselButton.addEventListener("click", () => { // 戻るボタン押した
 
     editorSaveButton.classList.remove("changed"); // 保存ボタンの色を消す
 
+    const tagButtons = document.querySelectorAll(".tag_select_button"); // タグ1個ずつ
+
     tagButtons.forEach(tagButton => {
         tagButton.classList.remove("selected"); // タグの選択を消す
     });
@@ -233,6 +235,8 @@ editorSaveButton.addEventListener("click", () => {
         createSection.addEventListener("touchmove", clearTimer);
         createSection.addEventListener("contextmenu", contextmenuCancel);
 
+        const tagButtons = document.querySelectorAll(".tag_select_button"); // タグ1個ずつ
+
         tagButtons.forEach(tagButton => {
             tagButton.classList.remove("selected"); // タグのハイライトを消す
         });
@@ -307,8 +311,8 @@ tagAddInput.addEventListener("input", () => {
 
 
 
-// タグの作成、タグ別ページ、アーカイブ機能
-// タグごとのページを作ってメモを挿入する
+// アーカイブ機能
+// タグごとのページを作ってメモを挿入する　編集画面を作る
 
 
 
@@ -443,7 +447,5 @@ tagAddbutton.addEventListener("click", () => {
         tagArea.appendChild(createButton); // タグエリアに挿入する
 
         tagAddbutton.classList.remove("filled"); // 追加ボタンの色を消す
-
-        console.log("次のタグを追加しました：", tagText);
     }
 });
