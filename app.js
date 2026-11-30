@@ -30,9 +30,7 @@ const toastArea = document.querySelector(".toast_container"); // 通知エリア
 
 // 通知エリアに文字を入れて表示する
 
-let toastText; // 通知のテキストを入れる変数
-
-function toaster() { // 通知を表示する関数
+function toaster(toastText) { // 通知を表示する関数
     toastArea.textContent = toastText; // テキストを変数にする
 
     toastArea.classList.remove("active"); // 先に一度消す
@@ -45,11 +43,7 @@ function toaster() { // 通知を表示する関数
 }
 
 
-// メモを押したらリンクをコピーする
-
-memoItems.forEach(memoItem => {
-    memoItem.addEventListener("click", copyLink);
-});
+// メモを押したらリンクをコピーする関数
 
 async function copyLink(event) {
     const allItem = document.querySelectorAll(".item_container");
@@ -63,13 +57,12 @@ async function copyLink(event) {
 
     await navigator.clipboard.writeText(currentItem.dataset.link); // クリップボードに貼り付ける
 
-    toastText = "コピーしました。";
-    toaster();
+    toaster("コピーしました。");
 };
 
 
 
-// メモを長押ししたら編集画面を出す
+// メモを長押ししたら編集画面を出す関数
 
 let currentMemoData; // 編集中のメモのdata属性を記憶する変数
 let currentMemoItem; // 編集中のメモの要素を入れる変数
@@ -104,20 +97,15 @@ function errorFinder(touchEvent) { // 不具合検知用
     document.body.prepend(touchEvent.type);
 }
 
-memoItems.forEach(memoItem => {
-    // memoItem.addEventListener("mousedown", startTimer);
-    memoItem.addEventListener("touchstart", startTimer); // 押し始めたらタイマーをセットする
+function openEditors(element) { // イベントリスナーを一括でつける
+    element.addEventListener("click", copyLink); // 短押ししたらURLをコピーする
+    element.addEventListener("touchstart", startTimer); // 押し始めたらタイマーをセットする
+    element.addEventListener("touchend", clearTimer); // 長押しを解除したらキャンセルする
+    element.addEventListener("touchmove", clearTimer); // 指を動かしてもキャンセルする
+    element.addEventListener("contextmenu", contextmenuCancel); // 長押しでメニューが出るのをキャンセルする
+}
 
-    // memoItem.addEventListener("mouseup", clearTimer);
-    memoItem.addEventListener("touchend", clearTimer); // 長押しを解除したらキャンセルする
-
-    // memoItem.addEventListener("mousemove", clearTimer);
-    memoItem.addEventListener("touchmove", clearTimer); // マウスを動かしてもキャンセルする
-
-    memoItem.addEventListener("contextmenu", contextmenuCancel); // 長押しでメニューが出るのをキャンセルする
-});
-
-// マウスイベントとタッチイベントを両方使うとタッチ操作で上手く動作しない。PCでも使う場合それ用の処理を書く
+// マウスイベントとタッチイベントを両方使うとタッチ操作で上手く動作しない。PCでも使う場合それ用の処理を書く（mousedownとか）
 
 
 
@@ -148,7 +136,7 @@ editorCanselButton.addEventListener("click", () => { // 戻るボタン押した
 
 
 
-// inputにクリップボードのテキストを自動貼り付け
+// inputにクリップボードのテキストを自動貼り付けする関数
 
 let isUrlFill = "false"; // URLのinputの入力がされているかどうか
 let isDescFill = "false"; // 概要の入力
@@ -165,7 +153,7 @@ urlInput.addEventListener("click", async () => {
 
 
 
-// 追加するボタンを押したら編集画面を出す
+// 追加するボタンを押したら編集画面を出す関数
 
 addButton.addEventListener("click", () => {
     memoEditor.classList.add("active");
@@ -187,14 +175,12 @@ editorSaveButton.addEventListener("click", () => {
     if (urlInput.value === "") {
         console.log("URLが入力されていません");
 
-        toastText = "URLが入力されていません。";
-        toaster();
+        toaster("URLが入力されていません。");
         return;
     } else if (descInput.value === "") {
         console.log("概要が入力されていません");
 
-        toastText = "概要が入力されていません。";
-        toaster();
+        toaster("概要が入力されていません。");
         return;
     }
 
@@ -229,11 +215,7 @@ editorSaveButton.addEventListener("click", () => {
         createSection.appendChild(createDiv2); // sectionの中にタグコンテナを入れる
         memoTitle.after(createSection); // 一覧ページにメモを挿入する
 
-        createSection.addEventListener("click", copyLink); // メモ1件につけているイベントリスナーをつける
-        createSection.addEventListener("touchstart", startTimer);
-        createSection.addEventListener("touchend", clearTimer);
-        createSection.addEventListener("touchmove", clearTimer);
-        createSection.addEventListener("contextmenu", contextmenuCancel);
+        openEditors(createSection); // メモ1件につけているイベントリスナーをつける
 
         const tagButtons = document.querySelectorAll(".tag_select_button"); // タグ1個ずつ
 
@@ -244,11 +226,9 @@ editorSaveButton.addEventListener("click", () => {
         tagContainer.classList.remove("active"); // タグ追加inputの大きさを戻す
         tagAddbutton.classList.remove("filled"); // 追加ボタンの色を消す
 
-        toastText = "メモを追加しました。";
-        toaster();
+        toaster("メモを追加しました。");
     } else if (editorMode === "編集") { // 編集モードはここ
-        toastText = "メモを変更しました。";
-        toaster();
+        toaster("メモを変更しました。");
         console.log("保存して閉じました");
     }
 
@@ -351,11 +331,7 @@ loadedMemoData.forEach(item => {
     createSection.appendChild(createDiv2);
     memoTitle.after(createSection); // 一覧ページにメモを挿入する
 
-    createSection.addEventListener("click", copyLink); // メモ1件につけているイベントリスナーをつける
-    createSection.addEventListener("touchstart", startTimer);
-    createSection.addEventListener("touchend", clearTimer);
-    createSection.addEventListener("touchmove", clearTimer);
-    createSection.addEventListener("contextmenu", contextmenuCancel);
+    openEditors(createSection); // メモ1件につけているイベントリスナーをつける
 });
 
 
