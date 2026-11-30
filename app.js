@@ -13,6 +13,7 @@ const editorSaveButton = document.querySelector("#edit_save_button"); // 保存�
 
 const urlInput = document.querySelector("#edit_input_url"); // 編集画面のurlを入れるtextarea
 const descInput = document.querySelector("#edit_input_desc"); // 編集画面の説明を入れるtextarea
+const tagArea = document.querySelector(".edit_tag_container"); // 編集画面のタグコンテナ
 const tagButtons = document.querySelectorAll(".tag_select_button"); // タグ1個ずつ
 
 const tagContainer = document.querySelector(".tag_add_container"); // タグ追加エリア
@@ -280,10 +281,12 @@ descInput.addEventListener("input", buttonColor);
 // タグを選択したら色をつける
 
 tagButtons.forEach(tagButton => {
-    tagButton.addEventListener("click", () => {
-        tagButton.classList.toggle("selected");
-    });
+    tagButton.addEventListener("click", tagButtonColor);
 });
+
+function tagButtonColor(tag) {
+    tag.currentTarget.classList.toggle("selected");
+}
 
 
 
@@ -305,22 +308,22 @@ tagAddInput.addEventListener("input", () => {
 
 
 // タグの作成、タグ別ページ、アーカイブ機能
-// data-linkとdata-tag、url、説明をオブジェクトにして配列に入れたあと　それをlocalStorageに保存する？
+// タグごとのページを作ってメモを挿入する
 
 
 
-// ページを開いた時localStorageから読み込んでHTMLの要素を作る
+// ページを開いた時localStorageからメモを読み込んでHTMLの要素を作る
 
-const saveData = localStorage.getItem("items"); // localStorageからデータ（文字列）を読み込む
-let loadedData; // データを配列に戻したもの
+const memoData = localStorage.getItem("LinkBox_items"); // localStorageからデータ（文字列）を読み込む
+let loadedMemoData; // データを配列に戻したもの
 
-if (saveData) {
-    loadedData = JSON.parse(saveData); // 文字列を配列に戻す
+if (memoData) {
+    loadedMemoData = JSON.parse(memoData); // 文字列を配列に戻す
 } else {
-    loadedData = []; // 配列がなければ作る
+    loadedMemoData = []; // 配列がなければ作る
 }
 
-loadedData.forEach(item => {
+loadedMemoData.forEach(item => {
     const createSection = document.createElement("section"); // メモ1件のsectionを作る
     createSection.classList.add("item_container");
     createSection.dataset.link = item.url; // dataにurlを入れる
@@ -353,6 +356,29 @@ loadedData.forEach(item => {
 
 
 
+// ページを開いた時localStorageからタグを読み込んでHTMLの要素を作る
+
+const tagData = localStorage.getItem("LinkBox_tags"); // localStorageからデータ（文字列）を読み込む
+let loadedTagData;
+
+if (tagData) {
+    loadedTagData = JSON.parse(tagData); // 文字列を配列に戻す
+} else {
+    loadedTagData = []; // 空なら配列を作る
+}
+
+loadedTagData.forEach(tag => {
+    const createButton = document.createElement("button"); // タグを作る
+    createButton.classList.add("tag_select_button");
+    createButton.textContent = tag;
+
+    createButton.addEventListener("click", tagButtonColor); // 色を変えるイベントリスナーをつける
+
+    tagArea.appendChild(createButton); // タグエリアに挿入する
+});
+
+
+
 // 新しいメモを追加した時localStorageに追加する
 
 editorSaveButton.addEventListener("click", () => {
@@ -370,18 +396,18 @@ editorSaveButton.addEventListener("click", () => {
             tags: tagText
         }
 
-        const localData = localStorage.getItem("items"); // localStorageからデータ（文字列）を読み込む
+        const localMemoData = localStorage.getItem("LinkBox_items"); // localStorageからデータ（文字列）を読み込む
         let loadedMemos; // データを配列に戻したものを入れる変数
 
-        if (localData) {
-            loadedMemos = JSON.parse(localData); // データがあれば文字列を配列に戻して変数に入れる
+        if (localMemoData) {
+            loadedMemos = JSON.parse(localMemoData); // データがあれば文字列を配列に戻して変数に入れる
         } else {
             loadedMemos = []; // データがなければ空の配列を作る
         }
 
         loadedMemos.push(newMemoItem); // 配列に新しいメモのオブジェクトを追加する
 
-        localStorage.setItem("items", JSON.stringify(loadedMemos));
+        localStorage.setItem("LinkBox_items", JSON.stringify(loadedMemos)); // localStorageに保存する
 
         console.log("次のアイテムを追加しました：", newMemoItem);
     }
@@ -389,11 +415,35 @@ editorSaveButton.addEventListener("click", () => {
 
 
 
-// タグを追加してlocalStorageに保存する
+// タグを追加してlocalStorageに保存する、HTMLにも追加する
 
 tagAddbutton.addEventListener("click", () => {
     if (tagAddInput.value) {
         const tagText = tagAddInput.value; // inputのテキストを変数に保存
         tagAddInput.value = ""; // inputのテキストを消去
+
+        const localTagData = localStorage.getItem("LinkBox_tags"); // localStorageから文字列を読み込む
+        let loadedTags; // 配列に戻したものを入れる変数
+
+        if (localTagData) {
+            loadedTags = JSON.parse(localTagData); // データがあれば文字列を配列に戻して変数に入れる
+        } else {
+            loadedTags = [];
+        }
+
+        loadedTags.push(tagText); // 配列に新しいタグを追加する
+        localStorage.setItem("LinkBox_tags", JSON.stringify(loadedTags)); // localStorageに保存する
+
+        const createButton = document.createElement("button"); // タグを作る
+        createButton.classList.add("tag_select_button");
+        createButton.textContent = tagText;
+
+        createButton.addEventListener("click", tagButtonColor); // 色を変えるイベントリスナーをつける
+
+        tagArea.appendChild(createButton); // タグエリアに挿入する
+
+        tagAddbutton.classList.remove("filled"); // 追加ボタンの色を消す
+
+        console.log("次のタグを追加しました：", tagText);
     }
 });

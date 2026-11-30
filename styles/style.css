@@ -189,7 +189,7 @@ body {
     outline: none;
 }
 
-.edit_tag_selector {
+.edit_tag_container {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
