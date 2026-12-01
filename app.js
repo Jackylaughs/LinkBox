@@ -284,6 +284,8 @@ editorSaveButton.addEventListener("click", () => {
     }
 
     memoEditor.classList.remove("active");
+    editorSaveButton.classList.remove("changed");
+    isChanged = false;
 });
 
 
@@ -342,8 +344,8 @@ tagAddInput.addEventListener("input", () => {
 
 
 
-// アーカイブ機能
-// タグごとのページを作ってメモを挿入する　編集画面を作る
+// アーカイブ機能？
+// タグごとのページを作ってメモを挿入する　削除機能を作る　data-tagにタグをいれる
 
 
 

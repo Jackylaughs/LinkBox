@@ -337,6 +337,8 @@ body {
     position: fixed;
     pointer-events: none;
     transform: translateX(-50%);
+    width: max-content;
+    max-width: 80%;
     z-index: 99;
 }
 
