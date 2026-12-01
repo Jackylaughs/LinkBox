@@ -68,6 +68,8 @@ let currentMemoData; // 編集中のメモのdata属性を記憶する変数
 let currentMemoItem; // 編集中のメモの要素を入れる変数
 let editorMode; // 編集か新規かを入れる変数
 
+let editingMemoData; // 編集中のメモのlocalStorageから取ってきたデータ
+
 let longpressTimer; // タイマーを入れる関数
 
 function startTimer(mousedownItem) { // 長押しをはかる関数
@@ -87,6 +89,26 @@ function openEditor() { // 画面を出すためのclassをつける関数　こ
     editAreaTitle.textContent = "メモを編集する"; // 画面のタイトルを変える
     editorSaveButton.textContent = "保存" // 保存ボタン
     editorMode = "編集"; // 編集画面
+
+    const memos = JSON.parse(localStorage.getItem("LinkBox_items")) || []; // localStorageから文字列を取ってきて配列に戻す
+
+    editingMemoData = memos.find((memo) => String(memo.id) === String(currentMemoItem.dataset.id)) // idが一致するメモを探す
+    if (!editingMemoData) return; // なければ文字を入れない
+
+    urlInput.value = editingMemoData.url; // localStorageから取ってきたリンクのテキスト
+    descInput.value = editingMemoData.desc; //概要のテキスト 
+
+    const tagButtons = document.querySelectorAll(".tag_select_button"); // タグ1個ずつ
+
+    editingMemoData.tags.forEach(tag => {
+        tagButtons.forEach(button => {
+            if (tag === button.textContent) {
+                button.classList.add("selected"); // メモについているタグの色を変える
+            }
+        });
+    });
+
+    console.log(editingMemoData.tags);
 }
 
 function contextmenuCancel(event) { // 長押しでメニューが出るのをキャンセルする関数
@@ -97,7 +119,7 @@ function errorFinder(touchEvent) { // 不具合検知用
     document.body.prepend(touchEvent.type);
 }
 
-function openEditors(element) { // イベントリスナーを一括でつける
+function openEditors(element) { // メモコンテナにつけるイベントリスナーをまとめる
     element.addEventListener("click", copyLink); // 短押ししたらURLをコピーする
     element.addEventListener("touchstart", startTimer); // 押し始めたらタイマーをセットする
     element.addEventListener("touchend", clearTimer); // 長押しを解除したらキャンセルする
@@ -187,10 +209,10 @@ editorSaveButton.addEventListener("click", () => {
     urlText = urlInput.value // inputの中身を変数に保存
     descText = descInput.value
 
-    urlInput.value = ""; // inputの中身をクリア
-    descInput.value = "";
-
     if (editorMode === "追加") {
+        urlInput.value = ""; // inputの中身をクリア
+        descInput.value = "";
+
         const createSection = document.createElement("section"); // メモ1件のsectionを作る
         createSection.classList.add("item_container");
         createSection.dataset.link = urlText; // dataにurlを入れる
@@ -227,9 +249,38 @@ editorSaveButton.addEventListener("click", () => {
         tagAddbutton.classList.remove("filled"); // 追加ボタンの色を消す
 
         toaster("メモを追加しました。");
-    } else if (editorMode === "編集") { // 編集モードはここ
-        toaster("メモを変更しました。");
-        console.log("保存して閉じました");
+    } else if (editorMode === "編集") { // 編集モードはここ ----------------------------------------------------------
+        if (isChanged) {
+            urlInput.value = ""; // inputの中身をクリア
+            descInput.value = "";
+
+            currentMemoItem.dataset.url = urlText; // メモのurlを書き換える
+
+            const editedMemodesc = currentMemoItem.querySelector(".item_desc"); // メモの概要を取得して書き換える
+            editedMemodesc.textContent = descText;
+
+            const editedMemoTags = currentMemoItem.querySelector(".item_tag_wrap"); // メモのタグを取得して中身を空にする
+            editedMemoTags.innerHTML = "";
+
+            selectedTags = document.querySelectorAll(".tag_select_button.selected"); // 選択したタグをすべて取得
+            let selectedTagsContainer = []; // localStorageに保存するためのタグの配列を入れる
+
+            selectedTags.forEach(tag => {
+                const createTag = document.createElement("div"); // タグを作る
+                createTag.classList.add("item_tag");
+                createTag.textContent = tag.textContent;
+                editedMemoTags.appendChild(createTag);
+                selectedTagsContainer.push(tag.textContent); // 配列に選択したタグを追加する
+            });
+
+            changedMemoSave(currentMemoItem.dataset.id, urlText, descText, selectedTagsContainer); // 変更した内容をlocalStorageに保存
+
+            toaster("メモを変更しました。");
+            console.log(descInput.value);
+        } else {
+            toaster("内容が変更されていません。");
+            return;
+        }
     }
 
     memoEditor.classList.remove("active");
@@ -355,6 +406,8 @@ loadedTagData.forEach(tag => {
     createButton.addEventListener("click", tagButtonColor); // 色を変えるイベントリスナーをつける
 
     tagArea.appendChild(createButton); // タグエリアに挿入する
+
+    saveButtonColor(); // 編集したら保存ボタンの色を変える
 });
 
 
@@ -422,6 +475,69 @@ tagAddbutton.addEventListener("click", () => {
 
         tagArea.appendChild(createButton); // タグエリアに挿入する
 
+        saveButtonColor(); // 保存ボタンの色を変えるリスナーをつける
+
         tagAddbutton.classList.remove("filled"); // 追加ボタンの色を消す
     }
 });
+
+
+
+// 変更したら保存ボタンを光らせる関数
+
+let isChanged = false; // 変更があったかどうか
+
+function canSave() {
+    const urlSame =  editingMemoData.url === urlInput.value; // urlが保存したデータと同じかどうか
+    const descSame = editingMemoData.desc === descInput.value; // 概要が同じかどうか
+
+    const currentTags = document.querySelectorAll(".tag_select_button.selected"); // 今選択しているタグを取得
+
+    function getTags(button) { // タグのテキストを取り出す関数
+        return button.textContent.trim();
+    }
+
+    const tagText = Array.from(currentTags).map(getTags); // 選択したタグを配列に変換する
+
+    const tagSame = String(editingMemoData.tags) === String(tagText);
+
+    if (!(urlSame && descSame && tagSame)) { // ひとつでも変更があった場合
+        editorSaveButton.classList.add("changed"); // ボタンの色を変える
+        isChanged = "true";
+    } else {
+        editorSaveButton.classList.remove("changed");
+        isChanged = "false";
+    }
+
+    console.log(urlSame, descSame, tagSame);
+    console.log(isChanged);
+}
+
+function saveButtonColor() { // イベントリスナーをまとめる関数　タグを生成する関数の中に入れる
+    urlInput.addEventListener("input", canSave);
+    descInput.addEventListener("input", canSave);
+
+    const tagButtonss = document.querySelectorAll(".tag_select_button");
+
+    tagButtonss.forEach(tagButton => {
+        tagButton.addEventListener("click", canSave);
+    });
+}
+
+
+
+// 変更したらlocalStorageを書き換える
+
+function changedMemoSave(currentId, newUrl, newDesc, newTags) {
+    const memos = JSON.parse(localStorage.getItem("LinkBox_items")); // localStorageを読み込む
+
+    const memo = memos.find((item) => { // 同じidを探す関数
+        return String(item.id) === String(currentId);
+    })
+
+    memo.url = newUrl; // それぞれ新しいものに上書きする
+    memo.desc = newDesc;
+    memo.tags = newTags;
+
+    localStorage.setItem("LinkBox_items", JSON.stringify(memos));
+}
