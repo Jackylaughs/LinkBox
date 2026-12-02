@@ -302,6 +302,61 @@ body {
 
 
 
+/* 削除エリア */
+
+.delete_confirm_container {
+    background-color: #17191F80;
+    display: none;
+    height: 100dvh;
+    left: 0;
+    position: fixed;
+    top: 0;
+    width: 100dvw;
+    z-index: 40;
+}
+
+.delete_confirm_container.active {
+    display: block;
+}
+
+.delete_confirm_wrap {
+    background-color: #17191F;
+    border: 2px solid #2b2d32;
+    border-radius: 8px;
+    left: 50%;
+    padding: 16px;
+    position: absolute;
+    top: 50%;
+    transform: translateX(-50%) translateY(-50%);
+    width: 240px;
+}
+
+.delete_confirm_text {
+    font-size: 1.25rem;
+    margin-bottom: 32px;
+    text-align: center;
+}
+
+.delete_confirm_button {
+    border-radius: 4px;
+    padding: 12px;
+    width: 100%;
+}
+
+#delete_yes_button {
+    background-color: #cc5e5e;
+    color: #17191F;
+    margin-bottom: 12px;
+}
+
+#delete_no_button {
+    background-color: #17191F;
+    border: 2px solid #2b2d32;
+}
+
+
+
+
 
 /* メモ追加エリア */
 

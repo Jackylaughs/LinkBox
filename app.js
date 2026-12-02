@@ -21,6 +21,9 @@ const tagAddbutton = document.querySelector(".tag_add_button"); // タグ追加�
 const tagAddInput = document.querySelector("#tag_add_input"); // タグ名を入れるinput
 
 const deleteButton = document.querySelector("#edit_delete_button"); // 削除ボタン
+const deleteArea = document.querySelector(".delete_confirm_container"); // 削除確認エリア
+const deleteYesButton = document.querySelector("#delete_yes_button"); // 本当に削除するボタン
+const deleteNoButton = document.querySelector("#delete_no_button"); // 削除キャンセルボタン
 
 const addButton = document.querySelector(".memo_add_button"); // メモ追加ボタン
 
@@ -76,13 +79,15 @@ function startTimer(mousedownItem) { // 長押しをはかる関数
     longpressTimer = setTimeout(openEditor, 600); // 0.6秒長押ししたら関数を実行する
     currentMemoData = mousedownItem.currentTarget.dataset.link; // 選択したメモのデータを変数に格納
     currentMemoItem = mousedownItem.currentTarget; // 選択したメモの要素を格納
+
+    console.log("押しているボタンの要素", currentMemoItem);
 }
 
 function clearTimer() { // 画面を出す関数をキャンセルする関数
     clearTimeout(longpressTimer);
 }
 
-function openEditor() { // 画面を出すためのclassをつける関数　ここにどのメモを開いているかのコードを後で入れる
+function openEditor() { // 画面を出すためのclassをつける関数
     memoEditor.classList.add("active");
     console.log(currentMemoData + "を編集中");
 
@@ -108,7 +113,8 @@ function openEditor() { // 画面を出すためのclassをつける関数　こ
         });
     });
 
-    console.log(editingMemoData.tags);
+    console.log(currentMemoItem, "選択したメモの要素");
+    console.log(editingMemoData.tags, "を選択中");
 }
 
 function contextmenuCancel(event) { // 長押しでメニューが出るのをキャンセルする関数
@@ -210,12 +216,15 @@ editorSaveButton.addEventListener("click", () => {
     descText = descInput.value
 
     if (editorMode === "追加") {
+        saveButtonFunc();
+
         urlInput.value = ""; // inputの中身をクリア
         descInput.value = "";
 
         const createSection = document.createElement("section"); // メモ1件のsectionを作る
         createSection.classList.add("item_container");
         createSection.dataset.link = urlText; // dataにurlを入れる
+        createSection.dataset.id = newItemId; // dataにidを入れる
 
         const createDiv = document.createElement("div"); // メモの説明を作る
         createDiv.classList.add("item_desc");
@@ -315,6 +324,8 @@ function buttonColor() {
 urlInput.addEventListener("input", buttonColor);
 descInput.addEventListener("input", buttonColor);
 
+
+
 // タグを選択したら色をつける
 
 tagButtons.forEach(tagButton => {
@@ -343,9 +354,37 @@ tagAddInput.addEventListener("input", () => {
 
 
 
+// メモ削除ボタンを押したら確認画面を出す
+
+deleteButton.addEventListener("click", () => {
+    deleteArea.classList.add("active"); // 確認画面を出す
+});
+
+
+
+// 本当に削除する、しない
+
+deleteYesButton.addEventListener("click", () => { // 本当に消すボタン
+    deleteArea.classList.remove("active"); // 確認画面と編集画面を消す
+    memoEditor.classList.remove("active");
+
+    toaster(`${editingMemoData.desc}を削除しました。`);
+    deletedMemoSave(currentMemoItem.dataset.id); // 選択したメモと同じidのデータを消す関数
+    currentMemoItem.remove(); // HTMLからも消す
+    
+    // inputとタグをすべて消すコードも書く
+});
+
+deleteNoButton.addEventListener("click", () => { // キャンセルボタン
+    deleteArea.classList.remove("active"); // 画面を消す
+});
+
+
+
+
 
 // アーカイブ機能？
-// タグごとのページを作ってメモを挿入する　削除機能を作る　data-tagにタグをいれる
+// タグごとのページを作ってメモを挿入する　被りがあったら追加しない機能　data-tagにタグをいれる
 
 
 
@@ -416,8 +455,12 @@ loadedTagData.forEach(tag => {
 
 // 新しいメモを追加した時localStorageに追加する
 
-editorSaveButton.addEventListener("click", () => {
+let newItemId;
+    
+function saveButtonFunc() {
     if (editorMode === "追加") {
+        newItemId = Date.now();
+
         function getTags(button) {
             return button.textContent; // タグのテキストを取り出す関数
         }
@@ -425,7 +468,7 @@ editorSaveButton.addEventListener("click", () => {
         const tagText = Array.from(selectedTags).map(getTags); // 選択したタグを配列に変換する
         
         const newMemoItem = { // id、url、説明、タグをオブジェクトにまとめる
-            id : Date.now(),
+            id : newItemId,
             url: urlText,
             desc: descText,
             tags: tagText
@@ -444,9 +487,9 @@ editorSaveButton.addEventListener("click", () => {
 
         localStorage.setItem("LinkBox_items", JSON.stringify(loadedMemos)); // localStorageに保存する
 
-        console.log("次のアイテムを追加しました：", newMemoItem);
+        console.log("次のアイテムを追加しました：" + newMemoItem.desc);
     }
-});
+};
 
 
 
@@ -490,29 +533,31 @@ tagAddbutton.addEventListener("click", () => {
 let isChanged = false; // 変更があったかどうか
 
 function canSave() {
-    const urlSame =  editingMemoData.url === urlInput.value; // urlが保存したデータと同じかどうか
-    const descSame = editingMemoData.desc === descInput.value; // 概要が同じかどうか
+    if (editorMode === "編集") {
+        const urlSame =  editingMemoData.url === urlInput.value; // urlが保存したデータと同じかどうか
+        const descSame = editingMemoData.desc === descInput.value; // 概要が同じかどうか
 
-    const currentTags = document.querySelectorAll(".tag_select_button.selected"); // 今選択しているタグを取得
+        const currentTags = document.querySelectorAll(".tag_select_button.selected"); // 今選択しているタグを取得
 
-    function getTags(button) { // タグのテキストを取り出す関数
-        return button.textContent.trim();
+        function getTags(button) { // タグのテキストを取り出す関数
+            return button.textContent.trim();
+        }
+
+        const tagText = Array.from(currentTags).map(getTags); // 選択したタグを配列に変換する
+
+        const tagSame = String(editingMemoData.tags) === String(tagText);
+
+        if (!(urlSame && descSame && tagSame)) { // ひとつでも変更があった場合
+            editorSaveButton.classList.add("changed"); // ボタンの色を変える
+            isChanged = "true";
+        } else {
+            editorSaveButton.classList.remove("changed");
+            isChanged = "false";
+        }
+
+        console.log(urlSame, descSame, tagSame);
+        console.log(isChanged);
     }
-
-    const tagText = Array.from(currentTags).map(getTags); // 選択したタグを配列に変換する
-
-    const tagSame = String(editingMemoData.tags) === String(tagText);
-
-    if (!(urlSame && descSame && tagSame)) { // ひとつでも変更があった場合
-        editorSaveButton.classList.add("changed"); // ボタンの色を変える
-        isChanged = "true";
-    } else {
-        editorSaveButton.classList.remove("changed");
-        isChanged = "false";
-    }
-
-    console.log(urlSame, descSame, tagSame);
-    console.log(isChanged);
 }
 
 function saveButtonColor() { // イベントリスナーをまとめる関数　タグを生成する関数の中に入れる
@@ -533,13 +578,27 @@ function saveButtonColor() { // イベントリスナーをまとめる関数　
 function changedMemoSave(currentId, newUrl, newDesc, newTags) {
     const memos = JSON.parse(localStorage.getItem("LinkBox_items")); // localStorageを読み込む
 
-    const memo = memos.find((item) => { // 同じidを探す関数
-        return String(item.id) === String(currentId);
+    const memo = memos.find((item) => {
+        return String(item.id) === String(currentId); // 同じidを見つける
     })
 
     memo.url = newUrl; // それぞれ新しいものに上書きする
     memo.desc = newDesc;
     memo.tags = newTags;
 
-    localStorage.setItem("LinkBox_items", JSON.stringify(memos));
+    localStorage.setItem("LinkBox_items", JSON.stringify(memos)); // 上書きした配列を保存する
+}
+
+
+
+// 削除したらlocalStorageを書き換える
+
+function deletedMemoSave(currentId) {
+    const memos = JSON.parse(localStorage.getItem("LinkBox_items")); // localStorageを読み込む
+
+    const memo = memos.filter((item) => {
+        return String(item.id) !== String(currentId); // 違うidだけを抽出した配列を作る
+    });
+
+    localStorage.setItem("LinkBox_items", JSON.stringify(memo)); // 抽出した配列を保存する
 }
