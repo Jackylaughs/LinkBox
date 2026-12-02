@@ -1,0 +1,12 @@
+{
+    "name": "LinkBox",
+    "short_name": "LinkBox",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#17191F", 
+    "theme_color": "#17191F",
+    "icons": [
+        {"src": "./images/icon_512px.png", "sizes": "512x512", "type": "image/png"}
+    ]
+}

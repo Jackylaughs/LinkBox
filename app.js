@@ -602,3 +602,11 @@ function deletedMemoSave(currentId) {
 
     localStorage.setItem("LinkBox_items", JSON.stringify(memo)); // 抽出した配列を保存する
 }
+
+
+
+// Service Workerを登録する
+
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./serviceWorker.js");
+}
