@@ -95,6 +95,8 @@ function openEditor() { // 画面を出すためのclassをつける関数
     editorSaveButton.textContent = "保存" // 保存ボタン
     editorMode = "編集"; // 編集画面
 
+    deleteButton.classList.remove("hidden"); // 削除ボタンを出す
+
     const memos = JSON.parse(localStorage.getItem("LinkBox_items")) || []; // localStorageから文字列を取ってきて配列に戻す
 
     editingMemoData = memos.find((memo) => String(memo.id) === String(currentMemoItem.dataset.id)) // idが一致するメモを探す
@@ -198,6 +200,7 @@ addButton.addEventListener("click", () => {
 
 let urlText; // inputの中身を入れる変数
 let descText;
+let newItemId;
 
 editorSaveButton.addEventListener("click", () => {
     if (urlInput.value === "") {
@@ -212,14 +215,14 @@ editorSaveButton.addEventListener("click", () => {
         return;
     }
 
-    urlText = urlInput.value // inputの中身を変数に保存
-    descText = descInput.value
+    urlText = urlInput.value; // inputの中身を変数に保存
+    descText = descInput.value;
 
     if (editorMode === "追加") {
-        saveButtonFunc();
-
         urlInput.value = ""; // inputの中身をクリア
         descInput.value = "";
+
+        newItemId = Date.now(); // idを作る
 
         const createSection = document.createElement("section"); // メモ1件のsectionを作る
         createSection.classList.add("item_container");
@@ -234,6 +237,7 @@ editorSaveButton.addEventListener("click", () => {
         createDiv2.classList.add("item_tag_wrap");
 
         selectedTags = document.querySelectorAll(".tag_select_button.selected"); // 選択したタグをすべて取得
+        console.log("選択したタグ", selectedTags);
 
         selectedTags.forEach(tag => {
             const createTag = document.createElement("div"); // タグを作る
@@ -256,6 +260,8 @@ editorSaveButton.addEventListener("click", () => {
 
         tagContainer.classList.remove("active"); // タグ追加inputの大きさを戻す
         tagAddbutton.classList.remove("filled"); // 追加ボタンの色を消す
+
+        saveButtonFunc(); // localStorageに保存する
 
         toaster("メモを追加しました。");
     } else if (editorMode === "編集") { // 編集モードはここ ----------------------------------------------------------
@@ -372,7 +378,13 @@ deleteYesButton.addEventListener("click", () => { // 本当に消すボタン
     deletedMemoSave(currentMemoItem.dataset.id); // 選択したメモと同じidのデータを消す関数
     currentMemoItem.remove(); // HTMLからも消す
     
-    // inputとタグをすべて消すコードも書く
+    urlInput.value = ""; // inputの中身を空にする
+    descInput.value = "";
+
+    const tagButtons = document.querySelectorAll(".tag_select_button"); // タグを全て取得
+    tagButtons.forEach(tagButton => {
+        tagButton.classList.remove("selected"); // タグのハイライトを消す
+    });
 });
 
 deleteNoButton.addEventListener("click", () => { // キャンセルボタン
@@ -454,18 +466,14 @@ loadedTagData.forEach(tag => {
 
 
 // 新しいメモを追加した時localStorageに追加する
-
-let newItemId;
     
 function saveButtonFunc() {
     if (editorMode === "追加") {
-        newItemId = Date.now();
-
         function getTags(button) {
             return button.textContent; // タグのテキストを取り出す関数
         }
 
-        const tagText = Array.from(selectedTags).map(getTags); // 選択したタグを配列に変換する
+        const tagText = Array.from(selectedTags ?? []).map(getTags); // 選択したタグを配列に変換する
         
         const newMemoItem = { // id、url、説明、タグをオブジェクトにまとめる
             id : newItemId,
@@ -543,7 +551,7 @@ function canSave() {
             return button.textContent.trim();
         }
 
-        const tagText = Array.from(currentTags).map(getTags); // 選択したタグを配列に変換する
+        const tagText = Array.from(currentTags ?? []).map(getTags); // 選択したタグを配列に変換する
 
         const tagSame = String(editingMemoData.tags) === String(tagText);
 
