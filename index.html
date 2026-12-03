@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LinkBox v2</title>
+    <title>LinkBox v1.3</title>
     <meta name="description" content="お気に入りのウェブサイトをまとめて管理するブックマークアプリ">
     <meta name="theme_color" content="#17191F">
 
@@ -14,6 +14,15 @@
 </head>
 
 <body>
+    <header class="app_header">
+        <h1 class="app_name">LinkBox v1.3</h1>
+        <button class="menu_open_button"><span class="hamburger_bar"></span><span class="hamburger_bar"></span><span class="hamburger_bar"></span></button>
+    </header>
+
+    <nav class="menu_container">
+        <button class="menu_item">タグ一覧</button>
+    </nav>
+
     <div class="memo_container">
         <div class="memo_page" id="memo_page_default">
             <h2 class="page_title">メモ一覧</h2>
@@ -64,7 +73,7 @@
 
     <button class="memo_add_button">追加</button>
 
-    <div class="toast_container">メモを追加しました。</div>
+    <div class="toast_container"></div>
     
     <script src="./app.js"></script>
 </body>

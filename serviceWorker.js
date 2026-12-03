@@ -1,4 +1,4 @@
-const CACHE_NAME = "LinkBox_v2";
+const CACHE_NAME = "LinkBox_v1.3";
 
 const FILES = [
     "./",

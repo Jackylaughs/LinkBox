@@ -1,5 +1,8 @@
 // 要素取得一覧
 
+const hamburgerButton = document.querySelector(".menu_open_button"); // ヘッダーのハンバーガーボタン
+const menuContainer = document.querySelector(".menu_container"); // メニュー画面
+
 const memoItems = document.querySelectorAll(".item_container"); // メモを1件ずつ取得
 const defaultPage = document.querySelector("#memo_page_default"); // メモ一覧の画面
 const memoTitle = document.querySelector(".page_title"); // メモ画面のタイトル
@@ -28,6 +31,23 @@ const deleteNoButton = document.querySelector("#delete_no_button"); // 削除キ
 const addButton = document.querySelector(".memo_add_button"); // メモ追加ボタン
 
 const toastArea = document.querySelector(".toast_container"); // 通知エリア
+
+
+
+// ハンバーガーボタンを押したらメニュー画面を表示する
+
+let isMenuOpen = false; // 開いているかどうかを入れる変数
+
+hamburgerButton.addEventListener("click", () => {
+    if (isMenuOpen) {
+        isMenuOpen = false;
+        menuContainer.classList.remove("active"); // 開いていた時に押したら閉じる
+    } else {
+        isMenuOpen = true;
+        menuContainer.classList.add("active"); // 閉じていたら開く
+    }
+});
+
 
 
 
@@ -79,8 +99,6 @@ function startTimer(mousedownItem) { // 長押しをはかる関数
     longpressTimer = setTimeout(openEditor, 600); // 0.6秒長押ししたら関数を実行する
     currentMemoData = mousedownItem.currentTarget.dataset.link; // 選択したメモのデータを変数に格納
     currentMemoItem = mousedownItem.currentTarget; // 選択したメモの要素を格納
-
-    console.log("押しているボタンの要素", currentMemoItem);
 }
 
 function clearTimer() { // 画面を出す関数をキャンセルする関数
@@ -89,7 +107,6 @@ function clearTimer() { // 画面を出す関数をキャンセルする関数
 
 function openEditor() { // 画面を出すためのclassをつける関数
     memoEditor.classList.add("active");
-    console.log(currentMemoData + "を編集中");
 
     editAreaTitle.textContent = "メモを編集する"; // 画面のタイトルを変える
     editorSaveButton.textContent = "保存" // 保存ボタン
@@ -114,9 +131,6 @@ function openEditor() { // 画面を出すためのclassをつける関数
             }
         });
     });
-
-    console.log(currentMemoItem, "選択したメモの要素");
-    console.log(editingMemoData.tags, "を選択中");
 }
 
 function contextmenuCancel(event) { // 長押しでメニューが出るのをキャンセルする関数
@@ -189,6 +203,11 @@ addButton.addEventListener("click", () => {
     memoEditor.classList.add("active");
     deleteButton.classList.add("hidden"); // 削除ボタンを隠す
 
+    const oldTagButtons = document.querySelectorAll(".tag_select_button"); // タグを全て取得
+    oldTagButtons.forEach(tagButton => {
+        tagButton.classList.remove("selected"); // タグのハイライトを消す
+    });
+
     editAreaTitle.textContent = "メモを追加する"; // 画面のタイトルを変える
     editorSaveButton.textContent = "追加"
     editorMode = "追加";
@@ -237,7 +256,6 @@ editorSaveButton.addEventListener("click", () => {
         createDiv2.classList.add("item_tag_wrap");
 
         selectedTags = document.querySelectorAll(".tag_select_button.selected"); // 選択したタグをすべて取得
-        console.log("選択したタグ", selectedTags);
 
         selectedTags.forEach(tag => {
             const createTag = document.createElement("div"); // タグを作る
@@ -286,12 +304,12 @@ editorSaveButton.addEventListener("click", () => {
                 createTag.textContent = tag.textContent;
                 editedMemoTags.appendChild(createTag);
                 selectedTagsContainer.push(tag.textContent); // 配列に選択したタグを追加する
+                tag.classList.remove("selected");
             });
 
             changedMemoSave(currentMemoItem.dataset.id, urlText, descText, selectedTagsContainer); // 変更した内容をlocalStorageに保存
 
             toaster("メモを変更しました。");
-            console.log(descInput.value);
         } else {
             toaster("内容が変更されていません。");
             return;
@@ -562,9 +580,6 @@ function canSave() {
             editorSaveButton.classList.remove("changed");
             isChanged = "false";
         }
-
-        console.log(urlSame, descSame, tagSame);
-        console.log(isChanged);
     }
 }
 
