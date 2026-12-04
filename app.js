@@ -3,8 +3,10 @@
 const hamburgerButton = document.querySelector(".menu_open_button"); // ヘッダーのハンバーガーボタン
 const menuContainer = document.querySelector(".menu_container"); // メニュー画面
 
+const memoContainer = document.querySelector(".memo_container"); // メモエリア全体
 const memoItems = document.querySelectorAll(".item_container"); // メモを1件ずつ取得
-const defaultPage = document.querySelector("#memo_page_default"); // メモ一覧の画面
+const defaultPage = document.querySelector(".memo_page_default"); // メモエリアの中の一覧のページ
+const memoTagPage = document.querySelectorAll(".memo_page"); // メモエリアの中のタグ別ページ
 const memoTitle = document.querySelector(".page_title"); // メモ画面のタイトル
 
 const memoEditor = document.querySelector(".memo_edit_container"); // メモ編集画面全体
@@ -309,6 +311,8 @@ editorSaveButton.addEventListener("click", () => {
 
             changedMemoSave(currentMemoItem.dataset.id, urlText, descText, selectedTagsContainer); // 変更した内容をlocalStorageに保存
 
+            tagPageCreator(); // タグページを更新する
+
             toaster("メモを変更しました。");
         } else {
             toaster("内容が変更されていません。");
@@ -411,13 +415,6 @@ deleteNoButton.addEventListener("click", () => { // キャンセルボタン
 
 
 
-
-
-// アーカイブ機能？
-// タグごとのページを作ってメモを挿入する　被りがあったら追加しない機能　data-tagにタグをいれる
-
-
-
 // ページを開いた時localStorageからメモを読み込んでHTMLの要素を作る
 
 const memoData = localStorage.getItem("LinkBox_items"); // localStorageからデータ（文字列）を読み込む
@@ -483,6 +480,88 @@ loadedTagData.forEach(tag => {
 
 
 
+// ページを開いた時、タグごとのページを作る
+
+function tagPageCreator() {
+    const memoTagPage = document.querySelectorAll(".memo_page"); // メモエリアの中のタグ別ページ
+
+    memoTagPage.forEach(memoPage => { // 先にタグ別ページをすべて消しておく
+        memoPage.remove();
+    });
+
+    const tagData = localStorage.getItem("LinkBox_tags"); // localStorageからデータ（文字列）を読み込む
+    let loadedTagData;
+
+    if (tagData) {
+        loadedTagData = JSON.parse(tagData); // 文字列を配列に戻す
+    } else {
+        loadedTagData = []; // 空なら配列を作る
+    }
+
+    const memoData = localStorage.getItem("LinkBox_items"); // localStorageからデータ（文字列）を読み込む
+    let loadedMemoData; // データを配列に戻したもの
+
+    if (memoData) {
+        loadedMemoData = JSON.parse(memoData); // 文字列を配列に戻す
+    } else {
+        loadedMemoData = []; // 配列がなければ作る
+    }
+
+    loadedTagData.forEach(tag => {
+        if (!loadedMemoData.some((memo) => memo.tags.includes(tag))) { // もしタグを使ってなかったらページを作らない
+            return;
+        }
+
+        const createTagDiv = document.createElement("div"); // タグページを作る
+        createTagDiv.classList.add("memo_page");
+        createTagDiv.id = tag;
+
+        const createTagTitle = document.createElement("h2"); // タグページのタイトルを作る
+        createTagTitle.classList.add("page_title");
+        createTagTitle.textContent = tag;
+
+        createTagDiv.appendChild(createTagTitle); // タイトルをHTMLに挿入する
+
+        loadedMemoData.forEach(memo => {
+            if (memo.tags.includes(tag)) {
+                    const createSection = document.createElement("section"); // メモ1件のsectionを作る
+                    createSection.classList.add("item_container");
+                    createSection.dataset.link = memo.url; // dataにurlを入れる
+                    createSection.dataset.id = memo.id; // dataにidを入れる
+
+                    const createDiv = document.createElement("div"); // メモの説明を作る
+                    createDiv.classList.add("item_desc");
+                    createDiv.textContent = memo.desc; // 入力した内容をdivに入れる
+
+                    const createDiv2 = document.createElement("div"); // タグのコンテナを作る
+                    createDiv2.classList.add("item_tag_wrap");
+
+                    memo.tags.forEach(tag => {
+                        const tagDiv = document.createElement("div"); // タグを作る
+                        tagDiv.classList.add("item_tag");
+                        tagDiv.textContent = tag; // タグの文字を入れる
+                        createDiv2.appendChild(tagDiv); //タグコンテナにタグを入れる
+        });
+
+        createSection.appendChild(createDiv); // sectionの中に説明を入れる
+        createSection.appendChild(createDiv2);
+        createTagTitle.after(createSection); // タグページにメモを挿入する
+
+        openEditors(createSection); // メモ1件につけているイベントリスナーをつける
+            }
+        });
+
+        memoContainer.appendChild(createTagDiv); // タグページを挿入する
+    });
+}
+
+tagPageCreator();
+
+
+
+
+
+
 // 新しいメモを追加した時localStorageに追加する
     
 function saveButtonFunc() {
@@ -512,6 +591,8 @@ function saveButtonFunc() {
         loadedMemos.push(newMemoItem); // 配列に新しいメモのオブジェクトを追加する
 
         localStorage.setItem("LinkBox_items", JSON.stringify(loadedMemos)); // localStorageに保存する
+
+        tagPageCreator(); // タグページを更新する
 
         console.log("次のアイテムを追加しました：" + newMemoItem.desc);
     }
@@ -610,6 +691,8 @@ function changedMemoSave(currentId, newUrl, newDesc, newTags) {
     memo.tags = newTags;
 
     localStorage.setItem("LinkBox_items", JSON.stringify(memos)); // 上書きした配列を保存する
+
+    tagPageCreator(); // タグページを更新する
 }
 
 
@@ -624,6 +707,8 @@ function deletedMemoSave(currentId) {
     });
 
     localStorage.setItem("LinkBox_items", JSON.stringify(memo)); // 抽出した配列を保存する
+
+    tagPageCreator(); // タグページを更新する
 }
 
 
@@ -633,3 +718,8 @@ function deletedMemoSave(currentId) {
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./serviceWorker.js");
 }
+
+
+
+// 削除しても一覧から消えない
+// 被りがあったら追加しない機能　data-tagにタグをいれる？いらないかも　タグ管理画面を作る

@@ -40,7 +40,7 @@ body {
     border-width: 2px 0;
     display: flex;
     justify-content: space-between;
-    padding: 8px 12px;
+    padding: 2px 12px;
 }
 
 .app_name {
@@ -49,11 +49,12 @@ body {
 }
 
 .menu_open_button {
+    /* background-color: #cc5e5e; */
     border-radius: 4px;
-    height: 36px;
+    height: 42px;
     position: relative;
     transition: background-color 0.4s;
-    width: 36px;
+    width: 42px;
 }
 
 .menu_open_button:active {
@@ -65,21 +66,21 @@ body {
     background-color: #A4A5A6;
     border-radius: 50px;
     height: 2px;
-    left: 6px;
+    left: 9px;
     position: absolute;
     width: 24px;
 }
 
 .hamburger_bar:nth-child(1) {
-    top: 9px;
+    top: 12px;
 }
 
 .hamburger_bar:nth-child(2) {
-    top: 17px;
+    top: 20px;
 }
 
 .hamburger_bar:nth-child(3) {
-    bottom: 9px;
+    bottom: 12px;
 }
 
 
@@ -144,7 +145,7 @@ body {
     user-select: none;
 }
 
-.memo_page {
+.memo_page, .memo_page_default {
     /* background-color: #cc5e5e40; */
     display: flex;
     flex-direction: column;
